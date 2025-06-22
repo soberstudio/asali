@@ -22,7 +22,9 @@ const allPosts = Object.values(import.meta.glob('../pages/posts/*.md', { eager: 
   <slot />
 
       <ul>
-    {allPosts.map((post: any) => <BlogPost url={post.url} title={post.frontmatter.title} />)}
+    {allPosts
+      .filter((post: any) => post.url !== frontmatter.url)
+    .map((post: any) => <BlogPost url={post.url} title={post.frontmatter.title} />)}
 
 
 
