@@ -1,0 +1,5 @@
+---
+import BlogPostSorterPreact from './BlogPostSorterPreact.jsx';
+const { posts } = Astro.props;
+---
+<BlogPostSorterPreact client:load posts={posts} />

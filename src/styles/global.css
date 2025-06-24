@@ -1,3 +1,13 @@
+html.dark {
+  background-color: #0d0950;
+  color: #fff;
+}
+
+.dark .nav-links a {
+  color: #fff;
+}
+
+
 html {
   background-color: #f1f5f9;
   font-family: sans-serif;
@@ -13,6 +23,18 @@ body {
 
 * {
   box-sizing: border-box;
+}
+ul{
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+a:visited{
+  color: #ffffff;
+}
+a:hover{
+  color: #ffffff;
 }
 
 h1 {
@@ -82,3 +104,24 @@ h1 {
 
 }
 
+ .post-card {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 8px 0;
+        background-color: #0d0950;
+        color: #fff;
+      }
+      .post-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+ 
+      }
+      html.dark .post-card {
+        background-color: #ffffff; 
+        color: #000000;               
+      }
+      html.dark .post-card a {
+        color: #0d0950;
+      }
