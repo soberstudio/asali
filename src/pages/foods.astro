@@ -1,0 +1,9 @@
+---
+import { fetchSheetData } from '../utils/foodFetchData.js';
+import FoodSorter from '../components/FoodSorter.jsx';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const sheetData = await fetchSheetData();
+---
+<BaseLayout pageTitle="Foods">
+<FoodSorter foods={sheetData} client:load />
+</BaseLayout>

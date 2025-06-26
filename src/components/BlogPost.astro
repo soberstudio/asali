@@ -8,6 +8,7 @@ const { post } = Astro.props;
   <a href={`/posts/${post.id}/`}>{post.data.title}</a>
   <p>by {post.data.author}</p>
   <p>on {new Date(post.data.pubDate).toLocaleDateString()}</p>
+  <p>Category : {post.data.category}</p>
 </li>
 </ul>
 

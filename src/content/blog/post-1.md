@@ -9,6 +9,7 @@ image:
     alt: 'The Astro logo on a dark background with a pink glow.'
 tags: ["astro", "blogging", "learning in public", "cool"]
 draft: false
+category: News
 ---
 # My First Blog Post
 

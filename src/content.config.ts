@@ -15,7 +15,8 @@ const blog = defineCollection({
         alt: z.string()
       }),
       tags: z.array(z.string()),
-      draft: z.boolean()
+      draft: z.boolean(),
+      category: z.string()
     })
 });
 // Export a single `collections` object to register your collection(s)

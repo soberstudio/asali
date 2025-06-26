@@ -9,5 +9,6 @@ image:
 pubDate: 2023-07-08
 tags: ["astro", "blogging", "learning in public", "successes" ,"hi"]
 draft: false
+category: News
 ---
 After a successful first week learning Astro, I decided to try some more. I wrote and imported a small component from memory!

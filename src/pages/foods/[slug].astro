@@ -1,0 +1,33 @@
+---
+import { fetchSheetData } from '../../utils/foodFetchData.js';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const foods = await fetchSheetData();
+  return foods
+    .filter((f: Food) => f.slug)
+    .map((food: Food) => ({
+      params: { slug: food.slug },
+      props: { food }
+    }));
+}
+
+interface Food {
+  name: string;
+  category: string;
+  url?: string;
+  desc?: string;
+  slug?: string;
+}
+
+const { food } = Astro.props as { food: Food };
+---
+
+<BaseLayout>
+  <div class="food-detail">
+    <h1>{food.name}</h1>
+    <p>Category: {food.category}</p>
+    {food.url && <img src={food.url} alt={food.name} style="max-width:300px;" />}
+    {food.desc && <p>{food.desc}</p>}
+  </div>
+</BaseLayout>
