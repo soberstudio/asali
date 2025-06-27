@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 const { food } = Astro.props;
 ---
 
-<BaseLayout pageTitle={food.name}>
+<BaseLayout pageTitle={food.name} canonicalUrl={Astro.url}>
   <div class="food-container">
     <div class="food-data">
     <p>Category: {food.category}</p>

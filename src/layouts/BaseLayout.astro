@@ -2,16 +2,41 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
-const { pageTitle } = Astro.props;
+
+const description = "This is my astro playgroung.";
+const { pageTitle, canonicalUrl = "https://playground-astro-fun.netlify.app/" } = Astro.props;
+
 ---
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle}</title>
-  </head>
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width" />
+  <meta name="generator" content={Astro.generator} />
+  <title>{pageTitle}</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content={description} />
+  <meta name="keywords" content="food, gallery, recipes, fruits, vegetables" />
+  <meta name="author" content="Your Name or Brand" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content="https://yourdomain.com/og-image.jpg" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={pageTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content="https://yourdomain.com/og-image.jpg" />
+  <meta name="twitter:site" content="@yourtwitterhandle" />
+
+  <!-- Canonical URL -->
+<link rel="canonical" href={canonicalUrl} />
+</head>
   <body>
     <Header />
     <h1>{pageTitle}</h1>

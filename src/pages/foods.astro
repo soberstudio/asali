@@ -4,6 +4,6 @@ import FoodSorter from '../components/FoodSorter.jsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
 const sheetData = await fetchSheetData();
 ---
-<BaseLayout pageTitle="Foods">
+<BaseLayout pageTitle="Foods" canonicalUrl={Astro.url}>
 <FoodSorter foods={sheetData} client:load />
 </BaseLayout>
