@@ -6,9 +6,21 @@ export async function fetchSheetData() {
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`;
   const res = await fetch(url);
   const json = await res.json();
-  // Convert rows to objects using the header row
+  if (!json.values || json.values.length === 0) return [];
+
   const [headers, ...rows] = json.values;
-  return rows.map(row =>
-    Object.fromEntries(headers.map((h, i) => [h, row[i] || '']))
-  );
+
+  return rows.map(row => {
+    const obj = Object.fromEntries(headers.map((h, i) => [h.trim(), (row[i] || '').trim()]));
+    // Split gallery into array if not empty
+    if (typeof obj.gallery === 'string' && obj.gallery.trim() !== '') {
+      obj.gallery = obj.gallery
+        .split(',')
+        .map(url => url.trim())
+        .filter(Boolean);
+    } else {
+      obj.gallery = [];
+    }
+    return obj;
+  });
 }

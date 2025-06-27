@@ -225,3 +225,58 @@ overflow: hidden;
   color: #fff;
   border-color: #00539F;
 }
+
+
+.food-container {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.food-data {
+  position: sticky;
+  top: 16px;
+  /* z-index: 2; */
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  /* max-width: 600px; */
+  padding: 16px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.gallery {
+  column-count: 1;
+  column-gap: 8px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 400px) {
+  .gallery {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 600px) {
+  .gallery {
+    column-count: 3;
+  }
+}
+@media (min-width: 900px) {
+  .gallery {
+    column-count: 3;
+  }
+}
+
+.gallery img {
+  width: 100%;
+  display: block;
+margin-bottom: 8px;
+  border-radius: 4px;
+  break-inside: avoid;
+  object-fit: cover;
+}

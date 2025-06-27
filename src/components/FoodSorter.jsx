@@ -1,17 +1,55 @@
-import { useState } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import FoodCard from './FoodCard.jsx';
 
 export default function FoodSorter({ foods }) {
   const allCategories = Array.from(new Set(foods.map(f => f.category).filter(Boolean)));
   const [selectedCategories, setSelectedCategories] = useState([]);
+  const [search, setSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(3);
+  const loaderRef = useRef(null);
 
-  const filteredFoods =
-    selectedCategories.length === 0
-      ? foods
-      : foods.filter(f => selectedCategories.includes(f.category));
+  // Filter foods by search and category
+  const filteredFoods = foods.filter(f => {
+    const matchesCategory =
+      selectedCategories.length === 0 || selectedCategories.includes(f.category);
+    const matchesSearch =
+      !search ||
+      (f.name && f.name.toLowerCase().includes(search.toLowerCase())) ||
+      (f.desc && f.desc.toLowerCase().includes(search.toLowerCase()));
+    return matchesCategory && matchesSearch;
+  });
+
+  const foodsToShow = filteredFoods.slice(0, visibleCount);
+
+  // Infinite scroll effect
+  useEffect(() => {
+    if (visibleCount >= filteredFoods.length) return;
+    const observer = new window.IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount(v => Math.min(v + 3, filteredFoods.length));
+        }
+      },
+      { threshold: 1 }
+    );
+    if (loaderRef.current) observer.observe(loaderRef.current);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredFoods.length]);
+
+  // Reset visibleCount when filters/search change
+  useEffect(() => {
+    setVisibleCount(3);
+  }, [search, selectedCategories]);
 
   return (
     <div>
+      <input
+        type="text"
+        placeholder="Search foods..."
+        value={search}
+        onInput={e => setSearch(e.target.value)}
+        style={{ margin: '1em 0', padding: '0.5em', fontSize: '1em', width: '100%' }}
+      />
       <div class="categories" style={{ margin: '1em 0' }}>
         {allCategories.map(category => (
           <label key={category} style={{ cursor: 'pointer' }}>
@@ -47,16 +85,22 @@ export default function FoodSorter({ foods }) {
         )}
       </div>
       <div class="post-grid">
-        {filteredFoods.map(row => (
- <FoodCard
-  name={row.name}
-  desc={row.desc}
-  category={row.category}
-  url={row.url}
-  slug={row.slug}
-/>
+        {foodsToShow.map(row => (
+          <FoodCard
+            key={row.slug || row.name}
+            name={row.name}
+            desc={row.desc}
+            category={row.category}
+            url={row.url}
+            slug={row.slug}
+          />
         ))}
       </div>
+      {visibleCount < filteredFoods.length && (
+        <div ref={loaderRef} style={{ height: '40px', textAlign: 'center', margin: '2em 0' }}>
+          <span style={{ color: '#888' }}>Loading more...</span>
+        </div>
+      )}
     </div>
   );
 }

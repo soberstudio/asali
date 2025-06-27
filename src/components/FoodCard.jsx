@@ -1,6 +1,6 @@
 import { h } from 'preact';
 
-export default function FoodCard({ name, category, desc, url, slug }) {
+export default function FoodCard({ name, category, desc, url, slug, }) {
   return (
     <div className="post-card">
       <a href={`/foods/${slug}`}>
