@@ -1,0 +1,83 @@
+---
+import { fetchSheetData } from '../../utils/foodFetchData.js';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+  // Define the Food interface
+
+export interface Food {
+  slug: string;
+  name: string;
+  desc?: string;
+  category?: string;
+  gallery?: string[];
+
+}
+
+export async function getStaticPaths() {
+  try {
+    const foods: any[] = await fetchSheetData();
+    const validFoods = foods.filter((f: any) => f.slug && f.name);
+    
+    return validFoods.map((food: any) => ({
+      params: { slug: food.slug },
+      props: { food }
+    }));
+  } catch (error) {
+    console.error('Error fetching food data:', error);
+    return [];
+  }
+}
+
+const { food } = Astro.props;
+
+// Generate SEO description
+const pageDescription = food?.desc 
+  ? `${food.desc} - Learn more about ${food.name}`
+  : `Discover ${food?.name} and view its gallery.`;
+---
+
+<BaseLayout 
+  pageTitle={`Food - ${food?.name || 'Unknown'}`} 
+  canonicalUrl={Astro.url}
+  pageDescription={pageDescription}
+>
+  <div class="food-container">
+    <div class="food-data">
+      <h2>{food.name}</h2>
+      <p><strong>Category:</strong> {food?.category || 'Uncategorized'}</p>
+      {food?.desc && <p><strong>Description:</strong> {food.desc}</p>}
+    </div>
+
+    {Array.isArray(food?.gallery) && food.gallery.length > 0 && (
+      <div class="gallery">
+        {food.gallery.map((image: string, index: number) => (
+          <img src={image} alt={`${food.name} - Image ${index + 1}`} loading="lazy" />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .food-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  .food-data {
+    margin-bottom: 20px;
+  }
+  
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  
+  .gallery img {
+    width: 100%;
+    border-radius: 4px;
+  }
+</style>
+

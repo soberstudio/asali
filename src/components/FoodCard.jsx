@@ -3,7 +3,7 @@ import { h } from 'preact';
 export default function FoodCard({ name, category, desc, url, slug, }) {
   return (
     <div className="post-card">
-      <a href={`/foods/${slug}`}>
+      <a href={`/food/${slug}`}>
         <div className="post-card-img-container">
           {url && <img src={url} alt={name} class="food-card-img" />}
         </div>
