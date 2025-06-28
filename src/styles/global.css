@@ -196,7 +196,6 @@ overflow: hidden;
   font-size: 1.15em;
   background-color: #F8FCFD;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border 0.2s;
   user-select: none;
   display: inline-block;
 }
@@ -208,23 +207,9 @@ overflow: hidden;
 }
 
 
-.category {
-  margin: 0.25em;
-  border: 1px solid #a1a1a1;
-  border-radius: .5em;
-  padding: .5em 1em;
-  font-size: 1em;
-  background-color: #F8FCFD;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, border 0.2s;
-  user-select: none;
-  display: inline-block;
-}
-.category-selected {
-  background-color: #00539F;
-  color: #fff;
-  border-color: #00539F;
-}
+
+
+
 
 
 .food-container {
