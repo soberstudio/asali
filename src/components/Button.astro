@@ -1,0 +1,20 @@
+---
+const { size = "medium", background="fill", icon="no", iconClass = "", type = "button", href } = Astro.props;
+const buttonClasses = `btn btn-${size} btn-${background} btn-icon-${icon}`;
+---
+
+{href ? (
+  <a href={href} class={buttonClasses}>
+    {icon === "left" && <i class={iconClass}></i>}
+    {icon !== "only" && <slot />}
+    {icon === "right" && <i class={iconClass}></i>}
+    {icon === "only" && <i class={iconClass}></i>}
+  </a>
+) : (
+  <button class={buttonClasses} type={type}>
+    {icon === "left" && <i class={iconClass}></i>}
+    {icon !== "only" && <slot />}
+    {icon === "right" && <i class={iconClass}></i>}
+    {icon === "only" && <i class={iconClass}></i>}
+  </button>
+)}

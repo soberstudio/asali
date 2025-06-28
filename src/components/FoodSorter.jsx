@@ -43,13 +43,56 @@ export default function FoodSorter({ foods }) {
 
   return (
     <div>
-      <input
-        type="text"
-        placeholder="Search foods..."
-        value={search}
-        onInput={e => setSearch(e.target.value)}
-        style={{ margin: '1em 0', padding: '0.5em', fontSize: '1em', width: '100%' }}
-      />
+<div style={{ position: 'relative', margin: '1em 0' }}>
+  <input
+    type="search"
+    inputmode="search"
+    enterkeyhint="search"
+    placeholder="Search foods..."
+    value={search}
+    onInput={e => setSearch(e.target.value)}
+    onKeyDown={e => {
+      if (e.key === 'Enter') {
+        e.target.blur();
+      }
+    }}
+    style={{ 
+      padding: '0.5em', 
+      paddingRight: search ? '2.5em' : '0.5em', 
+      fontSize: '1em', 
+      width: '100%',
+      boxSizing: 'border-box',
+
+    }}
+  />
+  {search && (
+    <button
+      type="button"
+      onClick={() => setSearch('')}
+      style={{
+        position: 'absolute',
+        right: '8px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        background: 'none',
+        border: 'none',
+        fontSize: '16px',
+        cursor: 'pointer',
+        color: '#666',
+        padding: '4px',
+        lineHeight: 1,
+        borderRadius: '50%'
+      }}
+      onMouseEnter={e => e.target.style.background = '#f0f0f0'}
+      onMouseLeave={e => e.target.style.background = 'none'}
+      aria-label="Clear search"
+    >
+      clear
+    </button>
+  )}
+</div>
+
+
       <div class="categories" style={{ margin: '1em 0' }}>
         {allCategories.map(category => (
           <label key={category} style={{ cursor: 'pointer' }}>

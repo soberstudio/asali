@@ -1,11 +1,55 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Greeting from '../components/Greeting';
+import Button from '../components/Button.astro';
+import ExpandableText from '../utils/expandableText.jsx';
 const pageTitle = "Home Page";
 ---
 <BaseLayout pageTitle={pageTitle}>
   <h2>My awesome blog subtitle</h2>
       <Greeting client:load messages={["Hej", "Hallo", "Hola", "Habari"]} />
 
+      <div class="buttons">
 
+      <Button size="large" background="outlined" type="button">Click me!</Button>
+ 
+      <Button size="large" background="fill " type="button">Click me!</Button>
+
+      <Button size="small" icon="no" iconClass="fas fa-star">Save</Button>
+<Button size="large" icon="right" iconClass="fas fa-arrow-right">Next</Button>
+
+<Button href="/food" size="large" icon="right" iconClass="fas fa-utensils" > Discover food
+</button>
+
+
+</div>
+
+<h2>About this page</h2>
+
+<div class="text-box">
+<ExpandableText 
+
+fullText="Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem ullam tempore, sapiente sunt adipisci cupiditate dolorem inventore, ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit."
+  client:load
+/>
+</div>
+ 
 </BaseLayout>
+
+<style>
+  .buttons{
+    display: flex;
+    margin-top: 2em;
+  flex-wrap: wrap;
+    gap:1em;
+  }
+
+  .text-box {
+    max-width: 600px;
+    margin: 2em auto;
+    padding: 1em;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+  }
+</style>

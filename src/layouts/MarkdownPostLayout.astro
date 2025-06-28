@@ -2,8 +2,18 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import BlogPost from '../components/BlogPost.astro';
-const { frontmatter, postId } = Astro.props;
+
+const { frontmatter, postId } = Astro.props; // Use `postId` to match the prop being passed
+
+// Fetch all posts and filter out the current post using Astro's generated id
 const allPosts = await getCollection("blog");
+const otherPosts = allPosts.filter((post: any) => post.id !== postId); // Compare `post.id` with `postId`
+
+// Debugging logs
+console.log("All post IDs:", allPosts.map(post => post.id));
+console.log("Current post ID:", postId);
+console.log("Other posts count:", otherPosts.length);
+
 ---
 <BaseLayout pageTitle={frontmatter.title} canonicalUrl={Astro.url}>
     <p>{frontmatter.pubDate.toLocaleDateString()}</p>
@@ -18,18 +28,17 @@ const allPosts = await getCollection("blog");
 
   <slot />
 
-
 <ul>
- {allPosts
-    .sort((b: any, a: any) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime())
+  <h2>Other posts:</h2>
+  {otherPosts
+    .sort((a: any, b: any) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()) // Sort by pubDate (newest first)
     .map((post: any) => (
-      <BlogPost post={post}/>
+      <li>
+        <BlogPost post={post} />
+      </li>
     ))}
-
 </ul>
 
-
-    </ul> 
 </BaseLayout>
 <style>
   a {

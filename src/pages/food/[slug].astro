@@ -1,6 +1,7 @@
 ---
 import { fetchSheetData } from '../../utils/foodFetchData.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FoodCard from '../../components/FoodCard.jsx';
 
   // Define the Food interface
 
@@ -20,7 +21,7 @@ export async function getStaticPaths() {
     
     return validFoods.map((food: any) => ({
       params: { slug: food.slug },
-      props: { food }
+      props: { food, allFoods: validFoods }
     }));
   } catch (error) {
     console.error('Error fetching food data:', error);
@@ -28,7 +29,13 @@ export async function getStaticPaths() {
   }
 }
 
-const { food } = Astro.props;
+const { food, allFoods } = Astro.props;
+
+// Filter out the current food item to show other foods
+const otherFoods = allFoods.filter((f: any) => f.slug !== food.slug);
+
+// Debugging logs
+
 
 // Generate SEO description
 const pageDescription = food?.desc 
@@ -41,6 +48,7 @@ const pageDescription = food?.desc
   canonicalUrl={Astro.url}
   pageDescription={pageDescription}
 >
+<div class="food-page">
   <div class="food-container">
     <div class="food-data">
       <h2>{food.name}</h2>
@@ -55,12 +63,43 @@ const pageDescription = food?.desc
         ))}
       </div>
     )}
+    </div>
+
+{/* Other Foods Section */}
+
+
+<div class="other-food-container">
+   <h2>Other Food Items</h2>
+    {otherFoods.length > 0 && (
+      <div class="other-foods">
+     
+     
+          {otherFoods
+            .slice(0, 6)
+            .map((foodItem: any) => (
+              <FoodCard 
+                name={foodItem.name}
+                category={foodItem.category}
+                desc={foodItem.desc}
+                url={foodItem.url}
+                slug={foodItem.slug}
+                client:load
+              />
+            ))}
+  
+      </div>
+    )}
   </div>
 </BaseLayout>
 
 <style>
+  
+  .food-page {
+    display: flex;
+    flex-direction: row;
+  }
   .food-container {
-    max-width: 800px;
+    max-width:80%;
     margin: 0 auto;
     padding: 20px;
   }
@@ -68,16 +107,56 @@ const pageDescription = food?.desc
   .food-data {
     margin-bottom: 20px;
   }
-  
+.gallery {
+  column-count: 1;
+  column-gap: 10px;
+}
+
+.gallery img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+
+@media (min-width: 425px) {
   .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
+    column-count: 2;
   }
-  
-  .gallery img {
-    width: 100%;
-    border-radius: 4px;
+}
+
+@media (min-width: 768px) {
+  .gallery {
+    column-count: 3;
   }
+}
+
+
+
+.other-food-container {
+max-width: 30%;
+}
+
+.other-foods{
+  display: grid;
+  grid-template-columns: repeat(2, 100px);
+  gap: 10px;
+}
+.other-foods .post-card {
+  width: 100%;
+  max-width: 100px;
+  max-height: 150px;
+  overflow: hidden;
+}
+
+.other-foods .post-card-img-container,
+.other-foods .post-card img,
+.other-foods img {
+  width: 100% !important;
+  height: 100px !important;
+  object-fit: cover !important;
+  overflow: hidden !important;
+}
 </style>
 
