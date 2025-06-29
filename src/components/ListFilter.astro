@@ -1,0 +1,346 @@
+---
+interface Props {
+  items: Array<{
+    id: string;
+    title: string;
+    category: string;
+    tags?: string[];
+    date?: string;
+    [key: string]: any; // For flexibility
+  }>;
+  categories?: string[];
+  tags?: string[];
+  itemLabel?: string; // Simple label for counter (e.g., "posts", "food", "items")
+  showCategories?: boolean;
+  showTags?: boolean;
+  showSort?: boolean;
+}
+
+const { 
+  items, 
+  categories = [],
+  tags = [],
+  itemLabel = 'items',
+  showCategories = true,
+  showTags = false, 
+  showSort = true
+} = Astro.props;
+
+// Create a unique ID for this component instance
+const componentId = `list-filter-${Math.random().toString(36).substr(2, 9)}`;
+
+---
+
+<!-- Filter Controls Section -->
+<div class="list-filter-controls" data-component-id={componentId}>
+  
+  <!-- Category Filters -->
+  {showCategories && categories.length > 0 && (
+    <div class="filter-group">
+      <h3>Categories</h3>
+      <div class="filter-buttons">
+        <button 
+          class="btn btn-small filter-btn active" 
+          data-filter="category" 
+          data-value="all"
+        >
+          All
+        </button>
+        {categories.map(category => (
+          <button 
+            class="btn btn-small filter-btn" 
+            data-filter="category" 
+            data-value={category}
+          >
+            {category && typeof category === 'string' ? 
+              category.charAt(0).toUpperCase() + category.slice(1) : 
+              category
+            }
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <!-- Optional Tag Filters -->
+  {showTags && tags.length > 0 && (
+    <div class="filter-group">
+      <h3>Tags</h3>
+      <div class="filter-buttons">
+        <button 
+          class="btn btn-small filter-btn active" 
+          data-filter="tag" 
+          data-value="all"
+        >
+          All Tags
+        </button>
+        {tags.map(tag => (
+          <button 
+            class="btn btn-small filter-btn" 
+            data-filter="tag" 
+            data-value={tag}
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <!-- Optional Sort Controls -->
+  {showSort && (
+    <div class="sort-group">
+      <h3>Sort By</h3>
+      <div class="filter-buttons">
+        <button 
+          class="btn btn-small sort-btn active" 
+          data-sort="latest"
+        >
+          Latest
+        </button>
+        <button 
+          class="btn btn-small sort-btn" 
+          data-sort="oldest"
+        >
+          Oldest
+        </button>
+      </div>
+    </div>
+  )}
+
+  <!-- Results Counter -->
+  <div class="results-count">
+    <span class="count-text">Loading...</span>
+  </div>
+</div>
+
+<!-- Items Grid -->
+<div class="items-grid" data-item-label={itemLabel}>
+  {items.map(item => (
+    <div 
+      class="item-card"
+      data-category={item.category}
+      data-tags={item.tags?.join(',') || ''}
+      data-date={item.date || ''}
+      data-title={item.title}
+      data-id={item.id}
+    >
+      
+      <!-- Auto-detect card type based on data structure -->
+      {item.slug && (item.description || item.date) && !item.cookTime ? (
+        <!-- Blog Post Layout -->
+        <article class="post-card">
+          {item.image && (
+            <div class="post-card-img-container">
+              <img src={item.image} alt={item.title} class="post-card-img" />
+            </div>
+          )}
+          <div class="post-card-content">
+            <span class="post-card-category">{item.category}</span>
+            <h3><a href={`/posts/${item.slug}`}>{item.title}</a></h3>
+            {item.description && <p>{item.description}</p>}
+            {item.date && <time>{new Date(item.date).toLocaleDateString()}</time>}
+            {item.tags && (
+              <div class="tags">
+                {item.tags.map(tag => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      ) : (
+        <!-- Food Item Layout -->
+        <article class="food-card">
+          {item.image && (
+            <div class="food-card-img-container">
+              <img src={item.image} alt={item.title} class="food-card-img" />
+            </div>
+          )}
+          <div class="food-card-content">
+            <span class="food-card-category">{item.category}</span>
+            <h3><a href={`/food/${item.slug}`}>{item.title}</a></h3>
+            {item.description && <p>{item.description}</p>}
+            {item.cookTime && <span class="cook-time">⏱️ {item.cookTime}</span>}
+          </div>
+        </article>
+      )}
+      
+    </div>
+  ))}
+</div>
+
+<script is:inline>
+  // Use a more reliable approach for component isolation
+  document.addEventListener('DOMContentLoaded', function() {
+    const allFilterContainers = document.querySelectorAll('.list-filter-controls');
+    
+    allFilterContainers.forEach(function(container) {
+      // Only initialize if not already initialized
+      if (container.dataset.initialized) return;
+      container.dataset.initialized = 'true';
+      
+      const parentContainer = container.parentElement;
+      if (!parentContainer) return;
+      
+      // Find the items grid that immediately follows this control panel
+      const itemsGrid = container.nextElementSibling;
+      if (!itemsGrid || !itemsGrid.classList.contains('items-grid')) return;
+      
+      const items = Array.from(itemsGrid.querySelectorAll('.item-card'));
+      const filterButtons = container.querySelectorAll('.filter-btn');
+      const sortButtons = container.querySelectorAll('.sort-btn');
+      const countText = container.querySelector('.count-text');
+      
+      if (items.length === 0) return;
+      
+      let filters = { categories: [], tags: [] };
+      let sortBy = 'latest';
+      
+      // Set initial count correctly
+      if (countText && itemsGrid) {
+        const itemLabel = itemsGrid.dataset.itemLabel || 'items';
+        countText.textContent = items.length + ' ' + itemLabel;
+      }
+      
+      // Event listeners
+      container.addEventListener('click', function(e) {
+        if (e.target.classList.contains('filter-btn')) {
+          e.preventDefault();
+          const filterType = e.target.dataset.filter;
+          const filterValue = e.target.dataset.value;
+          
+          if (filterType && filterValue) {
+            handleFilterToggle(e.target, filterType, filterValue);
+            applyFiltersAndSort();
+          }
+        }
+        
+        if (e.target.classList.contains('sort-btn')) {
+          e.preventDefault();
+          handleSortClick(e.target);
+        }
+      });
+      
+      function handleFilterToggle(button, filterType, filterValue) {
+        if (filterValue === 'all') {
+          // If "All" is clicked, clear all filters of this type and activate only "All"
+          if (filterType === 'category') {
+            filters.categories = [];
+            // Remove active from all category buttons
+            container.querySelectorAll('[data-filter="category"]').forEach(function(btn) {
+              btn.classList.remove('active');
+            });
+            // Activate only the "All" button
+            button.classList.add('active');
+          } else if (filterType === 'tag') {
+            filters.tags = [];
+            // Remove active from all tag buttons
+            container.querySelectorAll('[data-filter="tag"]').forEach(function(btn) {
+              btn.classList.remove('active');
+            });
+            // Activate only the "All" button
+            button.classList.add('active');
+          }
+        } else {
+          // Handle specific category/tag selection
+          const isActive = button.classList.contains('active');
+          const filterArray = filterType === 'category' ? filters.categories : filters.tags;
+          const allButton = container.querySelector(`[data-filter="${filterType}"][data-value="all"]`);
+          
+          if (isActive) {
+            // Remove from active filters
+            button.classList.remove('active');
+            const index = filterArray.indexOf(filterValue);
+            if (index > -1) {
+              filterArray.splice(index, 1);
+            }
+            
+            // If no specific filters are active, activate "All"
+            if (filterArray.length === 0 && allButton) {
+              allButton.classList.add('active');
+            }
+          } else {
+            // Add to active filters
+            button.classList.add('active');
+            if (filterArray.indexOf(filterValue) === -1) {
+              filterArray.push(filterValue);
+            }
+            
+            // Deactivate "All" button when specific filter is selected
+            if (allButton) {
+              allButton.classList.remove('active');
+            }
+          }
+        }
+      }
+      
+      function handleSortClick(button) {
+        const sortType = button.dataset.sort;
+        
+        // Remove active class from all sort buttons in this container
+        sortButtons.forEach(function(btn) {
+          btn.classList.remove('active');
+        });
+        
+        // Add active class to clicked button
+        button.classList.add('active');
+        
+        // Set sort order
+        sortBy = sortType;
+        
+        applyFiltersAndSort();
+      }
+      
+      function applyFiltersAndSort() {
+        let filteredItems = items.filter(function(item) {
+          const itemCategory = item.dataset.category || '';
+          const categoryMatch = filters.categories.length === 0 || filters.categories.includes(itemCategory);
+          
+          const itemTagsString = item.dataset.tags || '';
+          const itemTags = itemTagsString ? itemTagsString.split(',').map(function(tag) { 
+            return tag.trim(); 
+          }).filter(function(tag) { 
+            return tag; 
+          }) : [];
+          
+          const tagMatch = filters.tags.length === 0 || filters.tags.some(function(filterTag) {
+            return itemTags.includes(filterTag);
+          });
+          
+          return categoryMatch && tagMatch;
+        });
+        
+        if (filteredItems.length > 1) {
+          filteredItems.sort(function(a, b) {
+            if (sortBy === 'latest') {
+              return new Date(b.dataset.date || '1970-01-01').getTime() - new Date(a.dataset.date || '1970-01-01').getTime();
+            } else if (sortBy === 'oldest') {
+              return new Date(a.dataset.date || '1970-01-01').getTime() - new Date(b.dataset.date || '1970-01-01').getTime();
+            }
+            return 0;
+          });
+        }
+        
+        renderItems(filteredItems);
+      }
+      
+      function renderItems(filteredItems) {
+        items.forEach(function(item) {
+          item.style.display = 'none';
+          item.style.order = '';
+        });
+        
+        filteredItems.forEach(function(item, index) {
+          item.style.display = 'block';
+          item.style.order = index.toString();
+        });
+        
+        if (countText && itemsGrid) {
+          const itemLabel = itemsGrid.dataset.itemLabel || 'items';
+          countText.textContent = filteredItems.length + ' ' + itemLabel;
+        }
+      }
+    });
+  });
+</script>

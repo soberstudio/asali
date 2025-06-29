@@ -1,0 +1,58 @@
+---
+export interface Props {
+  text: string;
+  maxLines?: number;
+}
+
+const { text, maxLines = 3 } = Astro.props;
+---
+
+<div class="expandable-text">
+  <button class="btn btn-small btn-outlined expandable-toggle">
+    <svg 
+      class="expandable-icon collapsed"
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="currentColor"
+    >
+      <path d="M7 14l5-5 5 5z"/>
+    </svg>
+  </button>
+  <div class="expandable-content collapsed">
+    <p>{text}</p>
+  </div>
+</div>
+
+<script>
+  // Vanilla JS for expandable text
+  document.addEventListener('DOMContentLoaded', () => {
+    const expandableTexts = document.querySelectorAll('.expandable-text');
+    
+    expandableTexts.forEach(container => {
+      const button = container.querySelector('.expandable-toggle');
+      const content = container.querySelector('.expandable-content');
+      const icon = container.querySelector('.expandable-icon');
+      
+      if (!button || !content || !icon) return;
+      
+      button.addEventListener('click', () => {
+        const isExpanded = content.classList.contains('expanded');
+        
+        if (isExpanded) {
+          // Collapse
+          content.classList.remove('expanded');
+          content.classList.add('collapsed');
+          icon.classList.remove('expanded');
+          icon.classList.add('collapsed');
+        } else {
+          // Expand
+          content.classList.remove('collapsed');
+          content.classList.add('expanded');
+          icon.classList.remove('collapsed');
+          icon.classList.add('expanded');
+        }
+      });
+    });
+  });
+</script>

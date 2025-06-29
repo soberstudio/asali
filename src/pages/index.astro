@@ -2,8 +2,51 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Greeting from '../components/Greeting';
 import Button from '../components/Button.astro';
-import ExpandableText from '../utils/expandableText.jsx';
+import ExpandableText from '../components/ExpandableText.astro';
 const pageTitle = "Home Page";
+
+import { getCollection } from 'astro:content';
+import { fetchSheetData } from '../utils/foodFetchData.js';
+
+import ListFilter from '../components/ListFilter.astro';
+
+const allPosts = await getCollection('blog');
+
+// Transform posts data to match ListFilter format
+const transformedPosts = allPosts.map(post => ({
+  id: post.id,
+  title: post.data.title,
+  category: post.data.category || 'uncategorized',
+  tags: post.data.tags || [],
+  date: post.data.pubDate?.toISOString() || '',
+  description: post.data.description,
+  image: post.data.image?.url,
+  slug: post.id,
+  author: post.data.author
+}));
+
+const allFoodItems = await fetchSheetData();
+
+// Transform food data
+const transformedFood = allFoodItems.map((food: any) => ({
+  id: food.id || food.name,
+  title: food.name || food.title,
+  category: food.category || 'uncategorized',
+  tags: food.tags ? (Array.isArray(food.tags) ? food.tags : food.tags.split(',').map((tag: string) => tag.trim())) : [],
+  date: food.date || '',
+  description: food.description || '',
+  image: food.featuredImage || food.image || (food.gallery && food.gallery[0]) || '',
+  slug: food.slug || food.name?.toLowerCase().replace(/\s+/g, '-') || '',
+  cookTime: food.cookTime || food['cook time'] || '',
+  difficulty: food.difficulty || ''
+}));
+
+// Extract unique categories and tags for each section
+const postCategories = [...new Set(transformedPosts.map(post => post.category).filter(Boolean))].sort();
+const postTags = [...new Set(transformedPosts.flatMap(post => post.tags || []).filter(Boolean))].sort();
+
+const foodCategories = [...new Set(transformedFood.map((food: any) => food.category).filter(Boolean))].sort() as string[];
+const foodTags = [...new Set(transformedFood.flatMap((food: any) => food.tags || []).filter(Boolean))].sort() as string[];
 ---
 <BaseLayout pageTitle={pageTitle}>
   <h2>My awesome blog subtitle</h2>
@@ -29,11 +72,35 @@ const pageTitle = "Home Page";
 <div class="text-box">
 <ExpandableText 
 
-fullText="Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem ullam tempore, sapiente sunt adipisci cupiditate dolorem inventore, ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit."
+text="Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem ullam tempore, sapiente sunt adipisci cupiditate dolorem inventore, ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit."
   client:load
 />
 </div>
  
+<h2>Latest Blog Posts </h2>
+
+<ListFilter 
+  items={transformedPosts}
+  categories={postCategories}
+  tags={postTags}
+  itemLabel="posts"
+  showCategories={true}
+  showSort={true}
+  showTags={true}
+/>
+
+<h2>Food Recommendations </h2>
+<ListFilter 
+  items={transformedFood}
+  categories={foodCategories}
+  tags={foodTags}
+  itemLabel="food"
+  showCategories={true}
+  showSort={false}
+  showTags={true}
+/>
+
+
 </BaseLayout>
 
 <style>
