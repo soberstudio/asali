@@ -1,63 +1,70 @@
 ---
 // filepath: /Users/klm/websites/tuto/src/components/PostCard.astro
 
-// Define the props interface for the post card
 interface Props {
-  item: {
-    id: string;
-    title: string;
-    category: string;
-    tags: string[];
-    date: string;
-    description?: string;
-    image?: string;
-    slug: string;
-    author?: string;
-    type: string;
-    // Food-specific properties (optional)
-    cookTime?: string;
-    difficulty?: string;
-  };
+  item: any;
 }
 
-// Extract the item prop
 const { item } = Astro.props;
+
+
+
+// TRANSFORM DATA IF IT'S A RAW ASTRO POST
+let transformedItem;
+
+if (item.data) {
+  // This is a raw Astro post object - transform it
+  console.log("✅ Transforming raw Astro post");
+  transformedItem = {
+    id: item.id,
+    title: item.data.title,
+    category: item.data.category || 'uncategorized',
+    tags: item.data.tags || [],
+    date: item.data.pubDate?.toISOString() || '',
+    description: item.data.description,
+    image: item.data.image?.url,
+    slug: item.id,
+    author: item.data.author,
+    type: 'blog'
+  };
+  console.log("✅ Transformed result:", transformedItem);
+} else {
+  // This is already transformed data - use as is
+  console.log("✅ Using already transformed data");
+  transformedItem = item;
+}
 ---
-<!-- USE SAME CSS CLASSES FOR BOTH BLOG AND FOOD ITEMS -->
+
 <article class="post-card">
-  {/* Image container - same for both types */}
-  {item.image && (
+  {transformedItem.image && (
     <div class="post-card-img-container">
-      <img src={item.image} alt={item.title} class="post-card-img" />
+      <img src={transformedItem.image} alt={transformedItem.title} class="post-card-img" />
     </div>
   )}
   
   <div class="post-card-content">
-    <span class="post-card-category">{item.category}</span>
+    <span class="post-card-category">{transformedItem.category}</span>
     <h3>
-      <a href={item.type === 'blog' ? `/blog/${item.slug}` : `/food/${item.slug}`}>
-        {item.title}
+      <a href={transformedItem.type === 'blog' ? `/blog/${transformedItem.slug}` : `/food/${transformedItem.slug}`}>
+        {transformedItem.title}
       </a>
     </h3>
-    {item.description && <p>{item.description}</p>}
+    {transformedItem.description && <p>{transformedItem.description}</p>}
     
-    {/* Show author for blog posts */}
-    {item.type === 'blog' && item.author && (
-      <span class="post-author">By {item.author}</span>
+    {transformedItem.type === 'blog' && transformedItem.author && (
+      <span class="post-author">By {transformedItem.author}</span>
     )}
     
-    {/* Show cooking info for food items using existing styles */}
-    {item.type === 'food' && (
+    {transformedItem.type === 'food' && (
       <div class="food-meta">
-        {item.cookTime && <span class="post-author">⏱️ {item.cookTime}</span>}
-        {item.difficulty && <span class="post-author">🍳 {item.difficulty}</span>}
+        {transformedItem.cookTime && <span class="post-author">⏱️ {transformedItem.cookTime}</span>}
+        {transformedItem.difficulty && <span class="post-author">🍳 {transformedItem.difficulty}</span>}
       </div>
     )}
   </div>
 </article>
 
 <style>
-/* KEEP ONLY YOUR EXISTING POST-CARD STYLES */
 .post-card {
     border-radius: 8px;
     margin: 8px 0;
@@ -109,14 +116,12 @@ const { item } = Astro.props;
     margin-top: 8px;
 }
 
-/* Food meta container */
 .food-meta {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
 }
 
-/* Dark mode styles */
 html.dark .post-card {
     background-color: #ffffff; 
     color: #000000;               
@@ -124,10 +129,5 @@ html.dark .post-card {
 
 html.dark .post-card a {
     color: #0d0950;
-}
-
-.post-card-content a{
-    text-decoration: none;
-
 }
 </style>

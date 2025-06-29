@@ -1,19 +1,18 @@
 ---
+// filepath: /Users/klm/websites/tuto/src/layouts/MarkdownPostLayout.astro
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-const { frontmatter, postId } = Astro.props; // Use `postId` to match the prop being passed
 
-// Fetch all posts and filter out the current post using Astro's generated id
+const { frontmatter, postId } = Astro.props;
+
+// Fetch all posts and filter out the current post
 const allPosts = await getCollection("blog");
-const otherPosts = allPosts.filter((post: any) => post.id !== postId); // Compare `post.id` with `postId`
-
-// Debugging logs
-console.log("All post IDs:", allPosts.map(post => post.id));
-console.log("Current post ID:", postId);
-console.log("Other posts count:", otherPosts.length);
+const otherPosts = allPosts.filter((post: any) => post.id !== postId);
+console.log("Sample post structure:", JSON.stringify(otherPosts[0], null, 2));
 
 ---
+
 <BaseLayout pageTitle={frontmatter.title} canonicalUrl={Astro.url}>
     <p>{frontmatter.pubDate.toLocaleDateString()}</p>
     <p><em>{frontmatter.description}</em></p>
@@ -27,34 +26,22 @@ console.log("Other posts count:", otherPosts.length);
 
   <slot />
 
-<ul>
-  <h2>Other posts:</h2>
-  {otherPosts
-    .sort((a: any, b: any) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()) // Sort by pubDate (newest first)
-    .map((post: any) => (
-      <li>
-        <BlogPost post={post} />
-      </li>
-    ))}
-</ul>
+  <!-- OTHER POSTS SECTION -->
+  {otherPosts.length > 0 && (
+    <section class="related-posts">
+      <h2>Other posts:</h2>
+      <div class="related-posts-grid">
+        {otherPosts
+          .sort((a: any, b: any) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime())
+          .slice(0, 4)
+          .map((post: any) => (
+            <div class="related-post-item">
+              <PostCard item={post} />
+            </div>
+          ))}
+      </div>
+    </section>
+  )}
 
 </BaseLayout>
-<style>
-  a {
-    color: #00539F;
-  }
 
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .tag {
-    margin: 0.25em;
-    border: dotted 1px #a1a1a1;
-    border-radius: .5em;
-    padding: .5em 1em;
-    font-size: 1.15em;
-    background-color: #F8FCFD;
-  }
-</style>
