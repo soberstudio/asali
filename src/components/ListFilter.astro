@@ -1,6 +1,4 @@
 ---
-// filepath: /Users/klm/websites/tuto/src/components/ListFilter.astro
-
 // Import necessary data fetching functions and components
 import { getCollection } from 'astro:content';
 import { fetchSheetData } from '../utils/foodFetchData.js';
@@ -46,7 +44,8 @@ if (dataSource === 'blog') {
     title: post.data.title,
     category: post.data.category || 'uncategorized',
     tags: post.data.tags || [],
-    date: post.data.pubDate?.toISOString() || '',
+    // FIX: Ensure date is properly formatted
+    date: post.data.pubDate ? post.data.pubDate.toISOString() : new Date().toISOString(),
     description: post.data.description,
     image: post.data.image?.url,
     slug: post.id,
@@ -55,7 +54,7 @@ if (dataSource === 'blog') {
   }));
   
   // Set default label for blog posts
-  finalItemLabel = itemLabel || 'items';
+  finalItemLabel = itemLabel || 'posts';
   
 } else if (dataSource === 'food') {
   // Fetch food data from Google Sheets
@@ -68,7 +67,8 @@ if (dataSource === 'blog') {
     category: food.category || 'uncategorized',
     // Handle tags: convert string to array if needed
     tags: food.tags ? (Array.isArray(food.tags) ? food.tags : food.tags.split(',').map((tag: string) => tag.trim())) : [],
-    date: food.date || '',
+    // FIX: Ensure food date is properly formatted
+    date: food.date ? new Date(food.date).toISOString() : new Date().toISOString(),
     description: food.description || '',
     // Prioritize featuredImage, fall back to other image fields
     image: food.featuredImage || food.image || (food.gallery && food.gallery[0]) || '',
@@ -80,8 +80,11 @@ if (dataSource === 'blog') {
   }));
   
   // Set default label for food items
-  finalItemLabel = itemLabel || 'items';
+  finalItemLabel = itemLabel || 'recipes';
 }
+
+// SORT ITEMS BY DATE (LATEST FIRST) BY DEFAULT
+items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
 // EXTRACT UNIQUE CATEGORIES AND TAGS
 // Only extract if the respective filter sections will be shown
@@ -97,6 +100,9 @@ if (showTags) {
 
 // Generate unique component ID to avoid conflicts between multiple instances
 const componentId = `list-filter-${Math.random().toString(36).substr(2, 9)}`;
+
+// DEBUG: Log sorting
+console.log('🔍 Items after sorting:', items.map(item => ({ title: item.title, date: item.date })));
 ---
 
 <!-- FILTER CONTROLS SECTION -->
@@ -345,6 +351,9 @@ const componentId = `list-filter-${Math.random().toString(36).substr(2, 9)}`;
         
         // Update sort order
         sortBy = button.dataset.sort;
+        
+        // DEBUG: Log sort change
+        console.log('🔍 Sort changed to:', sortBy);
       }
       
       // APPLY FILTERING AND SORTING
@@ -370,14 +379,24 @@ const componentId = `list-filter-${Math.random().toString(36).substr(2, 9)}`;
           return categoryMatch && tagMatch;
         });
         
-        // SORTING LOGIC
-        // Sort filtered items by date
+        // SORTING LOGIC - FIX: Better date parsing and validation
         filteredItems.sort(function(a, b) {
-          const dateA = new Date(a.dataset.date || 0).getTime();
-          const dateB = new Date(b.dataset.date || 0).getTime();
+          const dateA = a.dataset.date ? new Date(a.dataset.date).getTime() : 0;
+          const dateB = b.dataset.date ? new Date(b.dataset.date).getTime() : 0;
+          
+          // DEBUG: Log dates being compared
+          console.log('🔍 Comparing dates:', {
+            a: { date: a.dataset.date, timestamp: dateA },
+            b: { date: b.dataset.date, timestamp: dateB },
+            sortBy: sortBy
+          });
           
           // Return comparison based on sort order
-          return sortBy === 'latest' ? dateB - dateA : dateA - dateB;
+          if (sortBy === 'latest') {
+            return dateB - dateA; // Newest first
+          } else {
+            return dateA - dateB; // Oldest first
+          }
         });
         
         // DISPLAY LOGIC
@@ -386,9 +405,11 @@ const componentId = `list-filter-${Math.random().toString(36).substr(2, 9)}`;
           item.style.display = 'none';
         });
         
-        // Show only filtered items
-        filteredItems.forEach(function(item) {
+        // Show only filtered items in sorted order
+        filteredItems.forEach(function(item, index) {
           item.style.display = 'block';
+          // Maintain visual order by setting order style
+          item.style.order = index;
         });
         
         // UPDATE COUNTER
@@ -396,7 +417,14 @@ const componentId = `list-filter-${Math.random().toString(36).substr(2, 9)}`;
         if (countText) {
           countText.textContent = filteredItems.length + ' ' + itemType;
         }
+        
+        // DEBUG: Log final sorted order
+        console.log('🔍 Final sorted order:', filteredItems.map(item => ({
+          title: item.querySelector('.post-card h3')?.textContent || 'Unknown',
+          date: item.dataset.date
+        })));
       }
     });
   });
 </script>
+
