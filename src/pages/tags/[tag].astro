@@ -1,31 +1,245 @@
 ---
+// filepath: /Users/klm/websites/tuto/src/pages/tags/[tag].astro
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogPost from '../../components/BlogPost.astro';
+import PostCard from '../../components/PostCard.astro';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('blog');
-  const uniqueTags = [...new Set(allPosts.map((post: any) => post.data.tags).flat())];
+  
+  // Extract all unique tags from all posts, filtering out empty values
+  const uniqueTags = [...new Set(
+    allPosts
+      .map((post: any) => post.data.tags || [])
+      .flat()
+      .filter(Boolean) // Remove any empty/null tags
+  )];
 
-return uniqueTags.map((tag) => {
-  const filteredPosts = allPosts.filter((post: any) => post.data.tags.includes(tag));
-  return {
-    params: { tag },
-    props: { posts: filteredPosts },
-  };
-});
+  return uniqueTags.map((tag) => {
+    // Filter posts that include this specific tag
+    const filteredPosts = allPosts.filter((post: any) => 
+      post.data.tags && post.data.tags.includes(tag)
+    );
+    
+    return {
+      params: { tag },
+      props: { posts: filteredPosts },
+    };
+  });
 }
 
 const { tag } = Astro.params;
 const { posts } = Astro.props;
 
+// Transform posts to match PostCard component format
+const transformedPosts = posts.map((post: any) => ({
+  id: post.id,
+  title: post.data.title,
+  category: post.data.category || 'uncategorized',
+  tags: post.data.tags || [],
+  date: post.data.pubDate?.toISOString() || '',
+  description: post.data.description,
+  image: post.data.image?.url,
+  slug: post.id,
+  author: post.data.author,
+  type: 'blog' // Add type identifier for PostCard rendering
+}));
 ---
 
-<BaseLayout pageTitle={tag}>
-  <p>Posts tagged with {tag}</p>
-  <ul>
-    { posts.map((post) => <BlogPost post ={post} />) }
+<BaseLayout pageTitle={`Posts tagged with "${tag}"`}>
+  <!-- TAG PAGE HEADER -->
+  <div class="tag-page-header">
+   
+    <p class="tag-description">
+      Found {posts.length} post{posts.length !== 1 ? 's' : ''} with this tag
+    </p>
+    
+    <!-- BACK TO ALL POSTS LINK -->
+    <nav class="breadcrumb">
+      <a href="/blog" class="back-link">← Back to all posts</a>
+    </nav>
+  </div>
 
+  <!-- POSTS GRID -->
+  {posts.length > 0 ? (
+    <div class="posts-grid">
+      {transformedPosts.map((post) => (
+        <div class="post-item">
+          <PostCard item={post} />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <!-- NO POSTS FOUND MESSAGE -->
+    <div class="no-posts">
+      <p>No posts found with the tag "{tag}".</p>
+      <a href="/blog" class="btn btn-primary">Browse all posts</a>
+    </div>
+  )}
 
-  </ul>
+  <!-- RELATED TAGS SECTION -->
+  <aside class="related-tags">
+    <h3>Browse other tags</h3>
+    <div class="tag-links">
+      <a href="/tags" class="btn btn-small btn-outlined">View all tags</a>
+    </div>
+  </aside>
+
 </BaseLayout>
+
+<style>
+  /* TAG PAGE HEADER STYLING */
+  .tag-page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #e5e5e5;
+    text-align: center;
+  }
+
+  .tag-page-header h1 {
+    color: #333;
+    margin-bottom: 0.5rem;
+    font-size: 2rem;
+  }
+
+  .tag-description {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* BREADCRUMB NAVIGATION */
+  .breadcrumb {
+    margin-top: 1rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #00539F;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+  }
+
+  .back-link:hover {
+    background-color: #f0f8ff;
+    text-decoration: none;
+  }
+
+  /* POSTS GRID LAYOUT */
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+
+
+  /* NO POSTS MESSAGE */
+  .no-posts {
+    text-align: center;
+    padding: 3rem 1rem;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    margin: 2rem 0;
+  }
+
+  .no-posts p {
+    font-size: 1.1rem;
+    color: #666;
+    margin-bottom: 1.5rem;
+  }
+
+  /* BUTTON STYLING */
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background-color: #00539F;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: #004080;
+  }
+
+  .btn-small {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .btn-outlined {
+    background-color: transparent;
+    color: #00539F;
+    border: 1px solid #00539F;
+  }
+
+  .btn-outlined:hover {
+    background-color: #00539F;
+    color: white;
+  }
+
+  /* RELATED TAGS SECTION */
+  .related-tags {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e5e5;
+    text-align: center;
+  }
+
+  .related-tags h3 {
+    color: #333;
+    margin-bottom: 1rem;
+  }
+
+  .tag-links {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  /* RESPONSIVE DESIGN */
+  @media (max-width: 768px) {
+    .tag-page-header h1 {
+      font-size: 1.5rem;
+    }
+
+    .posts-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .tag-links {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .breadcrumb {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .tag-page-header {
+      text-align: left;
+      padding: 1rem 0;
+    }
+
+    .no-posts {
+      padding: 2rem 1rem;
+    }
+  }
+</style>

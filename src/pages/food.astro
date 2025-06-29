@@ -1,10 +1,21 @@
 ---
-import { fetchSheetData } from '../utils/foodFetchData.js';
+
 import BaseLayout from '../layouts/BaseLayout.astro';
-const sheetData = await fetchSheetData();
+import ListFilter from '../components/ListFilter.astro';
+
 const pageTitle = 'Food';
 const description = 'Explore a variety of foods and their details.';
 ---
 <BaseLayout pageTitle={pageTitle} description={description}canonicalUrl={Astro.url}>
+
+
+  <ListFilter 
+    dataSource="food"
+    showCategories={true}
+    showSort={true}
+    showTags={true}
+    defaultCategories={[]}
+  />
+
 
 </BaseLayout>

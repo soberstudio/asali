@@ -1,0 +1,133 @@
+---
+// filepath: /Users/klm/websites/tuto/src/components/PostCard.astro
+
+// Define the props interface for the post card
+interface Props {
+  item: {
+    id: string;
+    title: string;
+    category: string;
+    tags: string[];
+    date: string;
+    description?: string;
+    image?: string;
+    slug: string;
+    author?: string;
+    type: string;
+    // Food-specific properties (optional)
+    cookTime?: string;
+    difficulty?: string;
+  };
+}
+
+// Extract the item prop
+const { item } = Astro.props;
+---
+<!-- USE SAME CSS CLASSES FOR BOTH BLOG AND FOOD ITEMS -->
+<article class="post-card">
+  {/* Image container - same for both types */}
+  {item.image && (
+    <div class="post-card-img-container">
+      <img src={item.image} alt={item.title} class="post-card-img" />
+    </div>
+  )}
+  
+  <div class="post-card-content">
+    <span class="post-card-category">{item.category}</span>
+    <h3>
+      <a href={item.type === 'blog' ? `/blog/${item.slug}` : `/food/${item.slug}`}>
+        {item.title}
+      </a>
+    </h3>
+    {item.description && <p>{item.description}</p>}
+    
+    {/* Show author for blog posts */}
+    {item.type === 'blog' && item.author && (
+      <span class="post-author">By {item.author}</span>
+    )}
+    
+    {/* Show cooking info for food items using existing styles */}
+    {item.type === 'food' && (
+      <div class="food-meta">
+        {item.cookTime && <span class="post-author">⏱️ {item.cookTime}</span>}
+        {item.difficulty && <span class="post-author">🍳 {item.difficulty}</span>}
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+/* KEEP ONLY YOUR EXISTING POST-CARD STYLES */
+.post-card {
+    border-radius: 8px;
+    margin: 8px 0;
+    background-color: #ffffff;
+    height: 100%;
+}
+
+.post-card-img-container {
+    width: 100%;
+    height: 200px;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+}
+
+.post-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    overflow: hidden;
+    background: transparent;
+}
+
+.post-card-content {
+    display: flex;
+    gap: 0px;
+    flex-direction: column;
+    padding: 16px;
+    color: rgb(86, 86, 86);
+}
+
+.post-card-category {
+    font-size: 0.9em;
+    width: fit-content;
+    margin-bottom: 8px;
+    padding: 8px 16px;
+    background-color: #9f0087;
+    color: #fff;
+    border-radius: 4px;
+    border: none;
+}
+
+.post-author {
+    font-size: 0.8em;
+    color: #666;
+    margin-top: 8px;
+}
+
+/* Food meta container */
+.food-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Dark mode styles */
+html.dark .post-card {
+    background-color: #ffffff; 
+    color: #000000;               
+}
+
+html.dark .post-card a {
+    color: #0d0950;
+}
+
+.post-card-content a{
+    text-decoration: none;
+
+}
+</style>

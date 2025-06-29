@@ -1,14 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
-
 import '../styles/global.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BlogPost from '../components/BlogPost.astro';
+import ListFilter from '../components/ListFilter.astro';
+
 const pageTitle = 'Blog';
-const allPosts = await getCollection("blog");
-  const tags = [...new Set(allPosts.map((post: any) => post.data.tags).flat())];
-
-
 ---
 
 <BaseLayout pageTitle={pageTitle} canonicalUrl={Astro.url}>
@@ -28,7 +23,15 @@ const allPosts = await getCollection("blog");
 </ul> -->
 
 
-   
+  <ListFilter 
+    dataSource="blog"
+    showCategories={true}
+    showSort={true}
+    showTags={true}
+    defaultCategories={[]}
+  />
+
+
  
     
   </BaseLayout>

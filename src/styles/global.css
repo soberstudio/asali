@@ -37,12 +37,7 @@ ul{
   margin: 0;
 }
 
-a:visited{
-  color: #b22ab9;
-}
-a:hover{
-  color: #ffffff;
-}
+
 
 h1 {
   margin: 1rem 0;
@@ -124,66 +119,6 @@ h1 {
 
 }
 
- .post-card {
-    
-        border-radius: 8px;
-   
-        margin: 8px 0;
-        background-color: #ffffff;
-     
-          height: 100%; /* Make each card fill the grid row */
-
-      }
-
-.post-card-img-container {
-       width: 100%;
-  height: 200px;
-    border-radius: 8px 8px 0 0; /* Top corners only if image is at the top */
-
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-    background: transparent;
-
-      }
-
-      .post-card-img {
-       width: 100%;
-  height: 100%;
-  object-fit:cover; /* Ensures the image covers the container */
-overflow: hidden;
-  background: transparent;
-
-      }
-
-      .post-card-content {
-        display: flex;
-        gap: 0px;
-        flex-direction: column;
-        padding: 16px;
-        color:rgb(86, 86, 86);
-      }
-.post-card-category {
-        font-size: 0.9em;
-      width: fit-content;
-        margin-bottom: 8px;
-        padding: 8px 16px;
-        background-color: #00539F;
-        color: #fff;
-        border-radius: 4px;
-        border:none;
-        
-      }
-      html.dark .post-card {
-        background-color: #ffffff; 
-        color: #000000;               
-      }
-      html.dark .post-card a {
-        color: #0d0950;
-      }
-
-  
 
 /* tag styles */
 
@@ -440,16 +375,7 @@ margin-bottom: 8px;
   color: rgb(86, 86, 86);
 }
 
-.food-card-category {
-  font-size: 0.9em;
-  width: fit-content;
-  margin-bottom: 8px;
-  padding: 8px 16px;
-  background-color: #00539F;
-  color: #fff;
-  border-radius: 4px;
-  border: none;
-}
+
 
 html.dark .food-card {
   background-color: #ffffff; 
