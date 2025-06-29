@@ -3,6 +3,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import Button from '../components/Button.astro';
+
 
 const { frontmatter, postId } = Astro.props;
 
@@ -17,12 +19,13 @@ console.log("Sample post structure:", JSON.stringify(otherPosts[0], null, 2));
     <p>{frontmatter.pubDate.toLocaleDateString()}</p>
     <p><em>{frontmatter.description}</em></p>
     <p>Written by: {frontmatter.author}</p>
-    <img src={frontmatter.image.url} width="300" alt={frontmatter.image.alt} />
-  <div class="tags">
+      <div class="tags">
     {frontmatter.tags.map((tag: string) => (
-      <p class="tag"><a href={`/tags/${tag}`}>{tag}</a></p>
+      <Button size="small" background="fill" href={`/tags/${tag}`}>{tag} </Button> 
     ))}
   </div>
+    <img src={frontmatter.image.url} width="300" alt={frontmatter.image.alt} />
+
 
   <slot />
 

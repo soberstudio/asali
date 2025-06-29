@@ -13,8 +13,7 @@ const { item } = Astro.props;
 let transformedItem;
 
 if (item.data) {
-  // This is a raw Astro post object - transform it
-  console.log("✅ Transforming raw Astro post");
+
   transformedItem = {
     id: item.id,
     title: item.data.title,
@@ -27,10 +26,9 @@ if (item.data) {
     author: item.data.author,
     type: 'blog'
   };
-  console.log("✅ Transformed result:", transformedItem);
+
 } else {
-  // This is already transformed data - use as is
-  console.log("✅ Using already transformed data");
+
   transformedItem = item;
 }
 ---

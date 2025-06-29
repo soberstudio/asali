@@ -123,13 +123,11 @@ h1 {
 
 /* tag styles */
 
-  a {
-    color: #00539F;
-  }
 
   .tags, .categories {
     display: flex;
     flex-wrap: wrap;
+    gap: .5em;
   }
 
  
