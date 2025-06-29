@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Greeting from '../components/Greeting';
 import Button from '../components/Button.astro';
-import ExpandableText from '../components/ExpandableText.astro';
+import ExpandableText from '../utils/expandableText.jsx';
 const pageTitle = "Home Page";
 
 import { getCollection } from 'astro:content';
@@ -72,7 +72,7 @@ const foodTags = [...new Set(transformedFood.flatMap((food: any) => food.tags ||
 <div class="text-box">
 <ExpandableText 
 
-text="Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem ullam tempore, sapiente sunt adipisci cupiditate dolorem inventore, ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit."
+fullText="Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem ullam tempore, sapiente sunt adipisci cupiditate dolorem inventore, ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit.ut veritatis illo iure mollitia, non et quo deserunt provident. Voluptatibus, et ad? Lorem ipsum dolor sit amet consectetur adipisicing elit."
   client:load
 />
 </div>
