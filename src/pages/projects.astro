@@ -4,8 +4,21 @@ import ProjectFilters from '../components/ProjectFilters.astro';
 import ProjectsGrid from '../components/ProjectsGrid.astro';
 import { fetchProjectsList } from '../utils/ProjectFetchData.js'; // Use lightweight function
 
-let projects = [];
-let industries = [];
+type Project = {
+  industry?: string;
+  date?: string;
+  groundFloor?: string;
+  name?: string;
+  url?: string;
+  Id?: string;
+  city?: string;
+  region?: string;
+  featuredImage?: string;
+  buildingType?: string;
+};
+
+let projects: Project[] = [];
+let industries: any[] = [];
 let yearRange = { min: new Date().getFullYear(), max: new Date().getFullYear() };
 let areaRange = { min: 0, max: 1000 };
 
@@ -21,7 +34,7 @@ try {
   // Calculate year range from project dates
   const years = projects
     .map(p => p.date ? new Date(p.date).getFullYear() : null)
-    .filter(Boolean);
+    .filter((v): v is number => v !== null && v !== undefined);
   
   if (years.length > 0) {
     yearRange = {
@@ -37,7 +50,7 @@ try {
       const match = p.groundFloor.match(/(\d+)/);
       return match ? parseInt(match[0]) : null;
     })
-    .filter(Boolean);
+    .filter((v): v is number => v !== null && v !== undefined);
     
   if (areas.length > 0) {
     areaRange = {
