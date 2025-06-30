@@ -6,16 +6,14 @@ import ListFilter from '../components/ListFilter.astro';
 const pageTitle = 'Food';
 const description = 'Explore a variety of foods and their details.';
 ---
-<BaseLayout pageTitle={pageTitle} description={description}canonicalUrl={Astro.url}>
 
-
+<BaseLayout pageTitle={pageTitle} description={description} canonicalUrl={Astro.url}>
   <ListFilter 
     dataSource="food"
+    itemLabel="recipes"
     showCategories={true}
     showSort={true}
     showTags={true}
     defaultCategories={[]}
   />
-
-
 </BaseLayout>

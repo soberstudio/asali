@@ -1,0 +1,232 @@
+---
+
+interface Props {
+  item: any; // Raw food item from Google Sheets
+}
+
+const { item } = Astro.props;
+
+// Helper to get the best image
+const getImage = (item: any) => {
+  return item.featuredImage || item.image || (item.gallery && item.gallery[0]) || '';
+};
+
+// Helper to get description
+const getDescription = (item: any) => {
+  return item.desc || item.description || '';
+};
+---
+
+<article class="food-card">
+  {getImage(item) && (
+    <div class="food-card-img-container">
+      <img 
+        src={getImage(item)} 
+        alt={item.name} 
+        class="food-card-img" 
+        loading="lazy"
+      />
+    </div>
+  )}
+  
+  <div class="food-card-content">
+    <span class="food-card-category">{item.category || 'uncategorized'}</span>
+    
+    <h3>
+      <a href={`/food/${item.slug}`}class="post-title-link" >
+        {item.name}
+      </a>
+    </h3>
+    
+    {getDescription(item) && (
+      <p class="food-description">{getDescription(item)}</p>
+    )}
+    
+    {/* FOOD-SPECIFIC METADATA - Use raw data directly */}
+    <div class="food-meta">
+      {(item.cookTime || item['cook time']) && (
+        <span class="food-meta-item cook-time">
+          ⏱️ {item.cookTime || item['cook time']}
+        </span>
+      )}
+      
+      {item.difficulty && (
+        <span class="food-meta-item difficulty">
+          🍳 {item.difficulty}
+        </span>
+      )}
+      
+      {item.servings && (
+        <span class="food-meta-item servings">
+          👥 {item.servings}
+        </span>
+      )}
+      
+      {item.cuisine && (
+        <span class="food-meta-item cuisine">
+          🌍 {item.cuisine}
+        </span>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  /* FOOD CARD STYLING */
+  .food-card {
+    border-radius: 8px;
+    margin: 8px 0;
+    background-color: #ffffff;
+    height: 100%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+  }
+
+  .food-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .food-card-img-container {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .food-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .food-card:hover .food-card-img {
+    transform: scale(1.05);
+  }
+
+  .food-card-content {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    color: rgb(86, 86, 86);
+    gap: 8px;
+  }
+
+  /* FOOD CATEGORY STYLING */
+  .food-card-category {
+    font-size: 0.8em;
+    font-weight: bold;
+    width: fit-content;
+    padding: 6px 12px;
+    background-color: #00539F; /* Blue for food categories */
+    color: #fff;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* FOOD TITLE */
+.post-title-link {
+  text-decoration: none;
+  color: #333;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.post-title-link:hover {
+  color: darkmagenta;
+}
+
+
+
+  /* FOOD DESCRIPTION */
+  .food-description {
+    font-size: 0.9em;
+    color: #666;
+    line-height: 1.4;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* FOOD METADATA */
+  .food-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto; /* Push to bottom of card */
+  }
+
+  .food-meta-item {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75em;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    gap: 4px;
+  }
+
+  /* DIFFERENT COLORS FOR DIFFERENT META TYPES */
+  .cook-time {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+  }
+
+  .difficulty {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+
+  .servings {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+  }
+
+  .cuisine {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+
+  /* DARK MODE SUPPORT */
+  html.dark .food-card {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  html.dark .food-card h3 a {
+    color: #333;
+  }
+
+  html.dark .food-card h3 a:hover {
+    color: #0d0950;
+  }
+
+  html.dark .food-description {
+    color: #555;
+  }
+
+  /* RESPONSIVE DESIGN */
+  @media (max-width: 768px) {
+    .food-card-content {
+      padding: 12px;
+    }
+
+    .food-card h3 {
+      font-size: 1em;
+    }
+
+    .food-meta-item {
+      font-size: 0.7em;
+      padding: 3px 6px;
+    }
+  }
+</style>

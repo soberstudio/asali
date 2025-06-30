@@ -2,62 +2,42 @@
 // filepath: /Users/klm/websites/tuto/src/components/PostCard.astro
 
 interface Props {
-  item: any;
+  item: any; // Raw blog post from Astro content collection
 }
 
 const { item } = Astro.props;
 
-
-
-// TRANSFORM DATA IF IT'S A RAW ASTRO POST
-let transformedItem;
-
-if (item.data) {
-
-  transformedItem = {
-    id: item.id,
-    title: item.data.title,
-    category: item.data.category || 'uncategorized',
-    tags: item.data.tags || [],
-    date: item.data.pubDate?.toISOString() || '',
-    description: item.data.description,
-    image: item.data.image?.url,
-    slug: item.id,
-    author: item.data.author,
-    type: 'blog'
-  };
-
-} else {
-
-  transformedItem = item;
-}
+// Handle both raw Astro posts (item.data) and processed posts (direct access)
+const postData = item.data || item;
+const postId = item.id; // ← Use id, not slug
 ---
 
 <article class="post-card">
-  {transformedItem.image && (
+  {postData.image?.url && (
     <div class="post-card-img-container">
-      <img src={transformedItem.image} alt={transformedItem.title} class="post-card-img" />
+      <img 
+        src={postData.image.url} 
+        alt={postData.title} 
+        class="post-card-img" 
+      />
     </div>
   )}
   
   <div class="post-card-content">
-    <span class="post-card-category">{transformedItem.category}</span>
+    <span class="post-card-category">{postData.category || 'uncategorized'}</span>
+    
     <h3>
-      <a href={transformedItem.type === 'blog' ? `/blog/${transformedItem.slug}` : `/food/${transformedItem.slug}`}>
-        {transformedItem.title}
+      <a href={`/blog/${postId}`} class="post-title-link">
+        {postData.title}
       </a>
     </h3>
-    {transformedItem.description && <p>{transformedItem.description}</p>}
     
-    {transformedItem.type === 'blog' && transformedItem.author && (
-      <span class="post-author">By {transformedItem.author}</span>
+    {postData.description && (
+      <p>{postData.description}</p>
     )}
     
-    {transformedItem.type === 'food' && (
-      <div class="food-meta">
-        {transformedItem.cookTime && <span class="post-author">⏱️ {transformedItem.cookTime}</span>}
-        {transformedItem.difficulty && <span class="post-author">🍳 {transformedItem.difficulty}</span>}
-      </div>
+    {postData.author && (
+      <span class="post-author">By {postData.author}</span>
     )}
   </div>
 </article>
@@ -106,6 +86,17 @@ if (item.data) {
     color: #fff;
     border-radius: 4px;
     border: none;
+}
+
+.post-title-link {
+  text-decoration: none;
+  color: #333;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.post-title-link:hover {
+  color: darkmagenta;
 }
 
 .post-author {

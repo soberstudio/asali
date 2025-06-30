@@ -1,0 +1,378 @@
+---
+// filepath: /Users/klm/websites/tuto/src/pages/Projects/[...slug].astro
+
+import { fetchProjectsData } from '../../utils/ProjectFetchData.js';
+import type { ProjectItem } from '../../schemas/projects.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  try {
+    const projects = await fetchProjectsData();
+    
+    return projects.map((project: ProjectItem) => ({
+      params: { 
+        slug: project.url || project.Id || 'unnamed-project'
+      },
+      props: { project },
+    }));
+    
+  } catch (error) {
+    console.error('Failed to generate project paths:', error);
+    return [];
+  }
+}
+
+type Props = {
+  project: ProjectItem;
+};
+
+const { project } = Astro.props as Props;
+
+const pageTitle = project.name || 'Project';
+const description = `${project.buildingType || 'Project'} in ${project.city || 'Unknown Location'}${project.country ? ', ' + project.country : ''}`;
+---
+
+<BaseLayout pageTitle={pageTitle} description={description} canonicalUrl={Astro.url}>
+  <div class="project-container">
+    
+    <!-- Back Link -->
+    <a href="/projects" class="back-link">← Back to Projects</a>
+    
+    <!-- Project Header -->
+    <header class="project-header">
+      <h1>{project.name}</h1>
+      
+      <div class="project-meta">
+        {project.buildingType && (
+          <span class="project-type">{project.buildingType}</span>
+        )}
+        {project.projectStatus && (
+          <span class="project-status">{project.projectStatus}</span>
+        )}
+        {project.date && (
+          <time class="project-date">
+            {new Date(project.date).toLocaleDateString()}
+          </time>
+        )}
+      </div>
+      
+      {project.city && project.country && (
+        <p class="project-location">📍 {project.city}, {project.region ? project.region + ', ' : ''}{project.country}</p>
+      )}
+    </header>
+
+    <!-- Featured Image -->
+    {project.featuredImage && (
+      <div class="project-featured-image">
+        <img 
+          src={project.featuredImage} 
+          alt={project.name} 
+          loading="eager"
+        />
+      </div>
+    )}
+    
+    <!-- Project Details -->
+    <div class="project-details">
+      <div class="details-grid">
+        {project.industry && (
+          <div class="detail-item">
+            <strong>Industry:</strong> {project.industry}
+          </div>
+        )}
+        {project.numberOfUnits && (
+          <div class="detail-item">
+            <strong>Units:</strong> {project.numberOfUnits}
+          </div>
+        )}
+        {project.duration && (
+          <div class="detail-item">
+            <strong>Duration:</strong> {project.duration}
+          </div>
+        )}
+        {project.workforce && (
+          <div class="detail-item">
+            <strong>Workforce:</strong> {project.workforce}
+          </div>
+        )}
+        {project.groundFloor && (
+          <div class="detail-item">
+            <strong>Ground Floor:</strong> {project.groundFloor}
+          </div>
+        )}
+        {project.structureCoverageArea && (
+          <div class="detail-item">
+            <strong>Coverage Area:</strong> {project.structureCoverageArea}
+          </div>
+        )}
+        {project.roofArea && (
+          <div class="detail-item">
+            <strong>Roof Area:</strong> {project.roofArea}
+          </div>
+        )}
+      </div>
+    </div>
+    
+    <!-- Gallery -->
+    {project.gallery && project.gallery.length > 0 && (
+      <section class="project-gallery">
+        <h2>Gallery</h2>
+        <div class="gallery-grid">
+          {project.gallery.map((image, index) => (
+            <img 
+              src={image} 
+              alt={`${project.name} - Image ${index + 1}`}
+              class="gallery-image"
+              loading="lazy"
+            />
+          ))}
+        </div>
+      </section>
+    )}
+    
+    <!-- External Links -->
+    <div class="project-links">
+      {project.website && (
+        <a href={project.website} target="_blank" rel="noopener noreferrer" class="project-link">
+          🌐 Project Website
+        </a>
+      )}
+      {project.gmapsUrl && (
+        <a href={project.gmapsUrl} target="_blank" rel="noopener noreferrer" class="project-link">
+          📍 View on Google Maps
+        </a>
+      )}
+    </div>
+    
+    <!-- Credits -->
+    {(project.design || project.photoCredit) && (
+      <footer class="project-credits">
+        {project.design && (
+          <p><strong>Design:</strong> {project.design}</p>
+        )}
+        {project.photoCredit && (
+          <p><strong>Photo Credit:</strong> {project.photoCredit}</p>
+        )}
+      </footer>
+    )}
+    
+  </div>
+</BaseLayout>
+
+<style>
+  .project-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    color: #666;
+    text-decoration: none;
+    margin-bottom: 2rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: #1976d2;
+  }
+
+  .project-header {
+    margin-bottom: 2rem;
+  }
+
+  .project-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  .project-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .project-type {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .project-status {
+    background: #e8f5e8;
+    color: #2e7d32;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .project-date {
+    color: #666;
+    font-size: 0.9rem;
+    align-self: center;
+  }
+
+  .project-location {
+    color: #666;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+
+  .project-featured-image {
+    margin: 2rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .project-featured-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .project-details {
+    margin: 3rem 0;
+    background: #f8f9fa;
+    padding: 2rem;
+    border-radius: 12px;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .detail-item {
+    padding: 0.75rem;
+    background: white;
+    border-radius: 6px;
+    border-left: 4px solid #1976d2;
+  }
+
+  .detail-item strong {
+    color: #333;
+  }
+
+  .project-gallery {
+    margin: 3rem 0;
+  }
+
+  .project-gallery h2 {
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .gallery-image {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+  }
+
+  .gallery-image:hover {
+    transform: scale(1.02);
+  }
+
+  .project-links {
+    display: flex;
+    gap: 1rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+  }
+
+  .project-link {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: #1976d2;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+
+  .project-link:hover {
+    background: #1565c0;
+  }
+
+  .project-credits {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #eee;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .project-container {
+      padding: 1rem;
+    }
+
+    .project-header h1 {
+      font-size: 2rem;
+    }
+
+    .project-meta {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .details-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .gallery-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .project-links {
+      flex-direction: column;
+    }
+
+    .project-link {
+      text-align: center;
+    }
+  }
+
+  /* Dark mode support */
+  html.dark .project-container {
+    color: #e2e8f0;
+  }
+
+  html.dark .project-header h1 {
+    color: #e2e8f0;
+  }
+
+  html.dark .project-details {
+    background: #2d3748;
+  }
+
+  html.dark .detail-item {
+    background: #4a5568;
+    color: #e2e8f0;
+  }
+
+  html.dark .project-credits {
+    border-color: #4a5568;
+    color: #a0aec0;
+  }
+</style>
