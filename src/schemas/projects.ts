@@ -45,7 +45,7 @@ export function validateProjectItem(data: unknown): ProjectItem | null {
 
 export function validateProjectItems(data: unknown[]): ProjectItem[] {
   console.log(`Validating ${data.length} items...`);
-  const validatedItems = [];
+  const validatedItems: ProjectItem[] = [];
   
   for (let i = 0; i < data.length; i++) {
     const item = data[i];
