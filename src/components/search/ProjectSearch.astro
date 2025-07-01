@@ -1,0 +1,223 @@
+---
+// filepath: /Users/klm/websites/tuto/src/components/search/ProjectSearch.astro
+
+interface Props {
+  placeholder?: string;
+  autoFocus?: boolean;
+  showFilters?: boolean;
+}
+const { 
+  placeholder = 'Search projects...',
+  autoFocus = false
+} = Astro.props;
+
+const componentId = `project-search-${Math.random().toString(36).substr(2, 9)}`;
+---
+
+<div class="project-search-container" data-component-id={componentId}>
+  <div class="search-box">
+    <div class="search-input-wrapper">
+      <input 
+        type="text" 
+        class="search-input"
+        placeholder={placeholder}
+        autofocus={autoFocus}
+        data-search-input
+      />
+      <button class="search-clear" data-search-clear style="display: none;">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="search-icon">
+        <i class="fas fa-search"></i>
+      </div>
+    </div>
+  </div>
+  
+  <div class="search-results-info" style="display: none;">
+    <span class="search-results-count">0 results</span>
+    <span class="search-query"></span>
+  </div>
+</div>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchContainers = document.querySelectorAll('.project-search-container');
+    
+    searchContainers.forEach(function(container) {
+      if (container.dataset.initialized) return;
+      container.dataset.initialized = 'true';
+      
+      const searchInput = container.querySelector('[data-search-input]');
+      const clearButton = container.querySelector('[data-search-clear]');
+      const resultsInfo = container.querySelector('.search-results-info');
+      const resultsCount = container.querySelector('.search-results-count');
+      const searchQuery = container.querySelector('.search-query');
+      
+      let searchTimeout;
+      
+      // Search input handler
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(performSearch, 300); // Debounce
+        
+        // Show/hide clear button
+        if (searchInput.value.trim()) {
+          clearButton.style.display = 'block';
+          resultsInfo.style.display = 'block';
+        } else {
+          clearButton.style.display = 'none';
+          resultsInfo.style.display = 'none';
+        }
+      });
+      
+      // Clear button handler
+      clearButton.addEventListener('click', function() {
+        searchInput.value = '';
+        clearButton.style.display = 'none';
+        resultsInfo.style.display = 'none';
+        performSearch();
+        searchInput.focus();
+      });
+      
+      function performSearch() {
+        const query = searchInput.value.trim().toLowerCase();
+        
+        // Find the items grid
+        const parentContainer = container.closest('.project-list-container');
+        if (!parentContainer) return;
+        
+        const itemsGrid = parentContainer.querySelector('.items-grid');
+        if (!itemsGrid) return;
+        
+        const items = Array.from(itemsGrid.querySelectorAll('.item-card'));
+        let visibleCount = 0;
+        
+        items.forEach(function(item) {
+          let isVisible = true;
+          
+          if (query) {
+            // Search in name, industry, buildingType, and city
+            const searchableText = [
+              item.dataset.name || '',
+              item.dataset.industry || '',
+              item.dataset.buildingType || '',
+              item.dataset.city || ''
+            ].join(' ').toLowerCase();
+            
+            isVisible = searchableText.includes(query);
+          }
+          
+          if (isVisible) {
+            item.style.display = 'block';
+            visibleCount++;
+          } else {
+            item.style.display = 'none';
+          }
+        });
+        
+        // Update search results info
+        if (query) {
+          resultsCount.textContent = `${visibleCount} result${visibleCount !== 1 ? 's' : ''}`;
+          searchQuery.textContent = ` for "${query}"`;
+        }
+        
+        // Update the filter counter as well
+        const filterControls = parentContainer.querySelector('.list-filter-controls');
+        if (filterControls) {
+          const countText = filterControls.querySelector('.count-text');
+          if (countText) {
+            const itemType = itemsGrid.dataset.itemLabel || 'items';
+            countText.textContent = `${visibleCount} ${itemType}`;
+          }
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  .project-search-container {
+    margin-bottom: 1.5rem;
+  }
+
+  .search-box {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+  }
+
+  .search-input-wrapper {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.75rem 3rem 0.75rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .search-input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  }
+
+  .search-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    pointer-events: none;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 2.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
+
+  .search-clear:hover {
+    background: #e9ecef;
+    color: #495057;
+  }
+
+  .search-results-info {
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #6c757d;
+  }
+
+  .search-query {
+    font-weight: 500;
+    color: #495057;
+  }
+
+  /* Dark mode */
+  html.dark .search-box {
+    background: #2d3748;
+    border-color: #4a5568;
+  }
+
+  html.dark .search-input {
+    background: #4a5568;
+    border-color: #718096;
+    color: #e2e8f0;
+  }
+
+  html.dark .search-input::placeholder {
+    color: #a0aec0;
+  }
+</style>

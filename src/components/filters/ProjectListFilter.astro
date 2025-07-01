@@ -1,6 +1,7 @@
 ---
 import { fetchProjectsList } from '../../utils/ProjectFetchData.js';
 import ProjectCard from '../molecules/ProjectCard.astro';
+import ProjectSearch from '../search/ProjectSearch.astro';
 
 interface Props {
   itemLabel?: string;
@@ -25,6 +26,7 @@ let industries: string[] = [];
 let buildingTypes: string[] = [];
 let hasError = false;
 let errorMessage = '';
+
 
 // PROJECT DATA FETCHING
 try {
@@ -67,6 +69,15 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
     </div>
   </div>
 ) : (
+    <div class="project-list-container">
+    <!-- ADD SEARCH COMPONENT HERE -->
+    
+    <ProjectSearch 
+      placeholder="Search projects by name, industry, location..."
+      showFilters={true}
+      autoFocus={false}
+    />
+
   <!-- NORMAL STATE - FILTER CONTROLS -->
   <div 
     class="list-filter-controls"
@@ -150,21 +161,23 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
   <div class="items-grid" data-item-label={itemLabel}>
     {items.map(project => {
       const industry = project.industry || 'uncategorized';
-         const buildingType = project.buildingType || 'uncategorized';
+      const buildingType = project.buildingType || 'uncategorized';
       const date = project.date ? new Date(project.date).toISOString() : '';
       
       return (
         <div 
-          class="item-card"
-          data-industry={industry}
+            class="item-card"
+            data-industry={industry}
             data-building-type={buildingType}
-          data-date={date}
-          data-name={project.name || ''}
+            data-date={date}
+            data-name={project.name || ''}
+            data-city={project.city || ''}
         >
           <ProjectCard project={project} />
         </div>
       );
     })}
+  </div>
   </div>
 )}
 
