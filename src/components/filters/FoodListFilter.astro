@@ -1,0 +1,519 @@
+---
+import { fetchSheetData } from '../../utils/foodFetchData.js';
+import FoodCard from '../molecules/FoodCard.astro';
+
+interface Props {
+  itemLabel?: string;
+  showCategories?: boolean;
+  showTags?: boolean;
+  showSort?: boolean;
+  defaultCategories?: string[];
+  defaultTags?: string[];
+}
+
+const { 
+  itemLabel = 'recipes',
+  showCategories = true,
+  showTags = false,
+  showSort = true,
+  defaultCategories = [],
+  defaultTags = []
+} = Astro.props;
+
+let items: any[] = [];
+let categories: string[] = [];
+let tags: string[] = [];
+let hasError = false;
+let errorMessage = '';
+
+// FOOD DATA FETCHING
+try {
+  items = await fetchSheetData();
+  
+  if (showCategories) {
+    categories = [...new Set(items.map(food => food.category).filter(Boolean))].sort();
+  }
+  
+  if (showTags) {
+    const allTags = items.flatMap(food => {
+      if (!food.tags) return [];
+      return Array.isArray(food.tags) ? food.tags : food.tags.split(',').map(tag => tag.trim());
+    }).filter(Boolean);
+    tags = [...new Set(allTags)].sort();
+  }
+  
+  items.sort((a, b) => {
+    const dateA = a.date ? new Date(a.date).getTime() : 0;
+    const dateB = b.date ? new Date(b.date).getTime() : 0;
+    return dateB - dateA;
+  });
+  
+} catch (error) {
+  hasError = true;
+  errorMessage = 'Unable to load food recipes';
+}
+
+const componentId = `food-filter-${Math.random().toString(36).substr(2, 9)}`;
+---
+
+{hasError ? (
+  <!-- ERROR STATE -->
+  <div class="error-container">
+    <div class="error-content">
+      <h1>🍕 Oops! Food Unavailable</h1>
+      <p class="error-message">
+        We're having trouble loading the recipes right now. 
+        This could be due to a temporary issue with our data source.
+      </p>
+      <a href="/" class="home-button">🏠 Go to Home Page</a>
+      <button onclick="window.location.reload()" class="retry-button">🔄 Try Again</button>
+    </div>
+  </div>
+) : (
+  <!-- NORMAL STATE - EXISTING LISTFILTER CONTENT -->
+  <div 
+    class="list-filter-controls"
+    data-component-id={componentId}
+    data-default-categories={JSON.stringify(defaultCategories)}
+    data-default-tags={JSON.stringify(defaultTags)}
+  >
+    
+    <!-- CATEGORY FILTERS -->
+    {showCategories && categories.length > 0 && (
+      <div class="filter-group">
+        <h3>Categories</h3>
+        <div class="filter-buttons">
+          <button 
+            class={`btn btn-small filter-btn ${defaultCategories.length === 0 ? 'active' : ''}`}
+            data-filter="category" 
+            data-value="all"
+          >
+            All
+          </button>
+          {categories.map(category => (
+            <button 
+              class={`btn btn-small filter-btn ${defaultCategories.includes(category) ? 'active' : ''}`}
+              data-filter="category" 
+              data-value={category}
+            >
+              {category.charAt(0).toUpperCase() + category.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- TAG FILTERS -->
+    {showTags && tags.length > 0 && (
+      <div class="filter-group">
+        <h3>Tags</h3>
+        <div class="filter-buttons">
+          <button 
+            class={`btn btn-small filter-btn ${defaultTags.length === 0 ? 'active' : ''}`}
+            data-filter="tag" 
+            data-value="all"
+          >
+            All
+          </button>
+          {tags.map(tag => (
+            <button 
+              class={`btn btn-small filter-btn ${defaultTags.includes(tag) ? 'active' : ''}`}
+              data-filter="tag" 
+              data-value={tag}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- SORT CONTROLS -->
+    {showSort && (
+      <div class="sort-group">
+        <h3>Sort By</h3>
+        <div class="filter-buttons">
+          <button class="btn btn-small sort-btn active" data-sort="latest">Latest</button>
+          <button class="btn btn-small sort-btn" data-sort="oldest">Oldest</button>
+        </div>
+      </div>
+    )}
+
+    <!-- RESULTS COUNTER -->
+    <div class="results-count">
+      <span class="count-text">{items.length} {itemLabel}</span>
+    </div>
+  </div>
+
+  <!-- ITEMS GRID -->
+  <div class="items-grid" data-item-label={itemLabel}>
+    {items.map(item => {
+      const category = item.category || 'uncategorized';
+      const tags = item.tags ? (Array.isArray(item.tags) ? item.tags : item.tags.split(',').map(tag => tag.trim())) : [];
+      const date = item.date ? new Date(item.date).toISOString() : '';
+      
+      return (
+        <div 
+          class="item-card"
+          data-category={category}
+          data-tags={JSON.stringify(tags)}
+          data-date={date}
+        >
+          <FoodCard item={item} />
+        </div>
+      );
+    })}
+  </div>
+)}
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', function() {
+    const allFilterContainers = document.querySelectorAll('.list-filter-controls');
+    
+    allFilterContainers.forEach(function(container) {
+      // Prevent double initialization
+      if (container.dataset.initialized) return;
+      container.dataset.initialized = 'true';
+      
+      // FIND COMPONENT ELEMENTS
+      const itemsGrid = container.nextElementSibling;
+      if (!itemsGrid || !itemsGrid.classList.contains('items-grid')) return;
+      
+      const items = Array.from(itemsGrid.querySelectorAll('.item-card'));
+      const filterButtons = container.querySelectorAll('.filter-btn');
+      const sortButtons = container.querySelectorAll('.sort-btn');
+      const countText = container.querySelector('.count-text');
+      
+      if (items.length === 0) return;
+      
+      // INITIALIZE STATE
+      const defaultCategories = JSON.parse(container.dataset.defaultCategories || '[]');
+      const defaultTags = JSON.parse(container.dataset.defaultTags || '[]');
+      
+      let filters = { 
+        categories: [...defaultCategories], 
+        tags: [...defaultTags] 
+      };
+      let sortBy = 'latest';
+      
+      const itemType = itemsGrid.dataset.itemLabel || 'items';
+      
+      // APPLY INITIAL FILTERING IF DEFAULTS EXIST
+      if (defaultCategories.length > 0 || defaultTags.length > 0) {
+        applyFiltersAndSort();
+      }
+      
+      // EVENT LISTENERS
+      container.addEventListener('click', function(e) {
+        if (e.target.classList.contains('filter-btn')) {
+          e.preventDefault();
+          const filterType = e.target.dataset.filter;
+          const filterValue = e.target.dataset.value;
+          
+          if (filterType && filterValue) {
+            handleFilterToggle(e.target, filterType, filterValue);
+            applyFiltersAndSort();
+          }
+        }
+        
+        if (e.target.classList.contains('sort-btn')) {
+          e.preventDefault();
+          handleSortClick(e.target);
+          applyFiltersAndSort();
+        }
+      });
+      
+      // FILTER TOGGLE LOGIC
+      function handleFilterToggle(button, filterType, filterValue) {
+        if (filterValue === 'all') {
+          // Clear all specific filters
+          if (filterType === 'category') {
+            filters.categories = [];
+          } else if (filterType === 'tag') {
+            filters.tags = [];
+          }
+          
+          // Update button states
+          container.querySelectorAll(`[data-filter="${filterType}"]`).forEach(function(btn) {
+            btn.classList.remove('active');
+          });
+          button.classList.add('active');
+          
+        } else {
+          // Toggle specific filter
+          const filterArray = filterType === 'category' ? filters.categories : filters.tags;
+          const index = filterArray.indexOf(filterValue);
+          
+          if (index > -1) {
+            filterArray.splice(index, 1);
+            button.classList.remove('active');
+          } else {
+            filterArray.push(filterValue);
+            button.classList.add('active');
+          }
+          
+          // Update "All" button
+          const allButton = container.querySelector(`[data-filter="${filterType}"][data-value="all"]`);
+          if (allButton) {
+            if (filterArray.length === 0) {
+              allButton.classList.add('active');
+            } else {
+              allButton.classList.remove('active');
+            }
+          }
+        }
+      }
+      
+      // SORT BUTTON LOGIC
+      function handleSortClick(button) {
+        sortButtons.forEach(function(btn) {
+          btn.classList.remove('active');
+        });
+        button.classList.add('active');
+        sortBy = button.dataset.sort;
+      }
+      
+      // APPLY FILTERING AND SORTING
+      function applyFiltersAndSort() {
+        // FILTERING
+        let filteredItems = items.filter(function(item) {
+          const itemCategory = item.dataset.category;
+          const itemTags = JSON.parse(item.dataset.tags || '[]');
+          
+          const categoryMatch = filters.categories.length === 0 || filters.categories.includes(itemCategory);
+          const tagMatch = filters.tags.length === 0 || filters.tags.some(tag => itemTags.includes(tag));
+          
+          return categoryMatch && tagMatch;
+        });
+        
+        // SORTING
+        filteredItems.sort(function(a, b) {
+          const dateA = a.dataset.date ? new Date(a.dataset.date).getTime() : 0;
+          const dateB = b.dataset.date ? new Date(b.dataset.date).getTime() : 0;
+          
+          return sortBy === 'latest' ? dateB - dateA : dateA - dateB;
+        });
+        
+        // DISPLAY
+        items.forEach(function(item) {
+          item.style.display = 'none';
+        });
+        
+        filteredItems.forEach(function(item, index) {
+          item.style.display = 'block';
+          item.style.order = index;
+        });
+        
+        // UPDATE COUNTER
+        if (countText) {
+          countText.textContent = filteredItems.length + ' ' + itemType;
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  /* ERROR STYLES */
+  .error-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+    padding: 2rem;
+  }
+
+  .error-content {
+    text-align: center;
+    max-width: 500px;
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .error-content h1 {
+    color: #495057;
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+  }
+
+  .error-message {
+    color: #6c757d;
+    margin-bottom: 2rem;
+    line-height: 1.5;
+  }
+
+  .home-button, .retry-button {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    margin: 0.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .home-button {
+    background-color: #007bff;
+    color: white;
+  }
+
+  .home-button:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+  }
+
+  .retry-button {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  .retry-button:hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+  }
+
+  /* FILTER CONTROLS */
+  .list-filter-controls {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+  }
+
+  .filter-group, .sort-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-group:last-child, .sort-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .filter-group h3, .sort-group h3 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #495057;
+  }
+
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
+    color: #495057;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+  }
+
+  .btn.active {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: #ffffff;
+  }
+
+  .btn-small {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .results-count {
+    text-align: center;
+    padding: 1rem 0 0 0;
+    border-top: 1px solid #e9ecef;
+    margin-top: 1rem;
+  }
+
+  .count-text {
+    font-weight: 600;
+    color: #495057;
+    font-size: 1rem;
+  }
+
+  /* ITEMS GRID */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .item-card {
+    transition: all 0.2s ease;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .items-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .list-filter-controls {
+      padding: 1rem;
+    }
+    
+    .filter-buttons {
+      gap: 0.375rem;
+    }
+    
+    .btn-small {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* DARK MODE */
+  html.dark .list-filter-controls {
+    background-color: #2d3748;
+    border-color: #4a5568;
+  }
+
+  html.dark .filter-group h3, 
+  html.dark .sort-group h3,
+  html.dark .count-text {
+    color: #e2e8f0;
+  }
+
+  html.dark .btn {
+    background-color: #4a5568;
+    border-color: #718096;
+    color: #e2e8f0;
+  }
+
+  html.dark .btn:hover {
+    background-color: #2d3748;
+    border-color: #4a5568;
+  }
+
+  html.dark .btn.active {
+    background-color: #3182ce;
+    border-color: #3182ce;
+    color: #ffffff;
+  }
+
+  html.dark .results-count {
+    border-top-color: #4a5568;
+  }
+</style>

@@ -1,4 +1,4 @@
-import { validateFoodItems } from '../schemas/index.ts';
+import { validateFoodItems } from '../schemas/food.ts';
 
 const SHEET_ID = '1bxwt_e87A8FdrhyVjhIF_qE7oo4eHN0l2xkG1CCEVQ8';
 const RANGE = 'Sheet1!A1:Z100';

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ListFilter from '../components/ListFilter.astro';
+import BlogListFilter from '../components/filters/BlogListFilter.astro';
 
 const pageTitle = 'Blog';
 ---
@@ -22,14 +22,11 @@ const pageTitle = 'Blog';
     ))}
 </ul> -->
 
-
-  <ListFilter 
-    dataSource="blog"
-    showCategories={true}
-    showSort={true}
-    showTags={true}
-    defaultCategories={[]}
-  />
+<BlogListFilter 
+  showCategories={true}
+  showTags={true}
+  showSort={true}
+/>
 
 
  

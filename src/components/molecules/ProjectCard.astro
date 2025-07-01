@@ -1,0 +1,117 @@
+---
+export interface Props {
+  project: {
+    name: string;
+    url?: string;
+    Id?: string;
+    featuredImage?: string;
+    date?: string;
+    buildingType?: string;
+    city?: string;
+    region?: string;
+    industry?: string;
+  };
+}
+
+const { project } = Astro.props;
+
+
+const projectUrl = project.url || project.Id || 'unnamed-project';
+const year = project.date ? new Date(project.date).getFullYear() : null;
+const location = [project.city, project.region].filter(Boolean).join(', ');
+---
+
+<article class="project-card">
+  {project.featuredImage && (
+    <div class="project-card-img-container">
+      <img 
+        src={project.featuredImage} 
+        alt={project.name} 
+        class="project-card-img"
+        loading="lazy"
+      />
+      {year && <div class="year-badge">{year}</div>}
+    </div>
+  )}
+  
+  <div class="project-card-content">
+    <h3 class="project-name">
+      <a href={`/projects/${projectUrl}`} class="project-title-link">
+        {project.name}
+      </a>
+    </h3>
+    
+    {project.buildingType && (
+      <div class="building-type">{project.buildingType}</div>
+    )}
+    
+    {location && (
+      <div class="project-location">📍 {location}</div>
+    )}
+  </div>
+</article>
+
+<style>
+  .project-card {
+    background: white;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+  }
+  
+  .project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  
+  .project-card-img-container {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .project-card-img {
+    width: 100%;
+  }
+  
+  .year-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+  }
+  
+  .project-card-content {
+    padding: 1rem;
+  }
+  
+  .project-name {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  
+  .project-title-link {
+    text-decoration: none;
+    color: #1f2937;
+  }
+  
+  .project-title-link:hover {
+    color: #3b82f6;
+  }
+  
+  .building-type {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+  }
+  
+  .project-location {
+    color: #6b7280;
+    font-size: 0.875rem;
+  }
+</style>

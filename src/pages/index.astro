@@ -1,16 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Greeting from '../components/Greeting';
-import Button from '../components/Button.astro';
+import Button from '../components/Atoms/Button.astro';
 import ExpandableText from '../utils/expandableText.jsx';
-import ListFilter from '../components/ListFilter.astro';
+import BlogListFilter from '../components/filters/BlogListFilter.astro';
+import FoodListFilter from '../components/filters/FoodListFilter.astro';
+
 
 const pageTitle = "Home Page";
 ---
 
 <BaseLayout pageTitle={pageTitle}>
   <h2>My awesome blog subtitle</h2>
-  <Greeting client:load messages={["Hej", "Hallo", "Hola", "Habari"]} />
 
   <div class="buttons">
     <Button size="large" background="outlined" type="button">Click me!</Button>
@@ -32,24 +32,19 @@ const pageTitle = "Home Page";
   <h2>Latest Blog Posts</h2>
 
   <!-- Self-contained blog posts filter - everything handled internally -->
-  <ListFilter 
-    dataSource="blog"
-    showCategories={true}
-    showSort={true}
-    showTags={true}
-    defaultCategories={[]}
-  />
+<BlogListFilter 
+  showCategories={true}
+  showTags={true}
+  showSort={true}
+/>
 
   <h2>Food Recommendations</h2>
 
-  <!-- Self-contained food items filter - everything handled internally -->
-  <ListFilter 
-    dataSource="food"
-    showCategories={true}
-    showSort={false}
-    showTags={true}
-    defaultTags={[]}
-  />
+<FoodListFilter 
+  showCategories={true}
+  showTags={false}
+  showSort={true}
+/>
 
 </BaseLayout>
 
