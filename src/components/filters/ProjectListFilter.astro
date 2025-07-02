@@ -70,14 +70,6 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
   </div>
 ) : (
     <div class="project-list-container">
-    <!-- ADD SEARCH COMPONENT HERE -->
-    
-    <ProjectSearch 
-      placeholder="Search projects by name, industry, location..."
-      showFilters={true}
-      autoFocus={false}
-    />
-
   <!-- NORMAL STATE - FILTER CONTROLS -->
   <div 
     class="list-filter-controls"
@@ -85,6 +77,15 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
     data-default-industries={JSON.stringify(defaultIndustries)}
     data-default-building-types={JSON.stringify(defaultBuildingTypes)}
   >
+    
+    <!-- SEARCH COMPONENT -->
+    <div class="filter-group search-group">
+      <ProjectSearch 
+        placeholder="Search projects by name, industry, location..."
+        showFilters={true}
+        autoFocus={false}
+      />
+    </div>
     
     <!-- INDUSTRY FILTERS -->
     {showIndustries && industries.length > 0 && (
@@ -417,6 +418,10 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
     margin-bottom: 1.5rem;
   }
 
+  .search-group {
+    margin-bottom: 2rem;
+  }
+
   .filter-group:last-child, .sort-group:last-child {
     margin-bottom: 0;
   }
@@ -454,9 +459,8 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
   }
 
   .btn.active {
-    background-color: #007bff;
-    border-color: #007bff;
-    color: #ffffff;
+    background-color: #c4c4c4;
+    color: #252525;
   }
 
   .btn-small {
@@ -480,7 +484,7 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
   /* ITEMS GRID */
   .items-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1.5rem;
     margin-top: 1rem;
   }
@@ -491,10 +495,7 @@ const componentId = `project-filter-${Math.random().toString(36).substr(2, 9)}`;
 
   /* RESPONSIVE */
   @media (max-width: 768px) {
-    .items-grid {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
+  
 
     .list-filter-controls {
       padding: 1rem;
